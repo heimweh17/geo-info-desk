@@ -1,13 +1,13 @@
 const $ = (selector) => document.querySelector(selector);
 const views = { home: $('#home-view'), places: $('#places-view'), quakes: $('#quakes-view'), football: $('#football-view') };
-const titles = { home: '总览', places: '重名城市', quakes: '近期地震', football: 'SEC 球员家乡' };
+const titles = { home: 'Overview', places: 'Repeated place names', quakes: 'Recent earthquakes', football: 'SEC player hometowns' };
 const tiles = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 let placesMap, quakesMap, placeLayer, quakeLayer, placeData = [], quakeData = [];
 let footballMap, footballLayer, footballData = [];
 
 function createMap(element, center = [39, -98], zoom = 4) {
   if (!window.L) {
-    element.innerHTML = '<p class="map-error">地图组件未能载入，请检查网络连接。</p>';
+    element.innerHTML = '<p class="map-error">The map library could not load. Check your connection.</p>';
     return null;
   }
   const map = L.map(element, { zoomControl: false, scrollWheelZoom: false }).setView(center, zoom);
@@ -59,6 +59,8 @@ function makeRow(main, detail, onClick) {
   return row;
 }
 
+const playerLabel = count => `${count} ${count === 1 ? 'player' : 'players'}`;
+
 function initPlaces() {
   placesMap = createMap($('#places-map'));
   if (placesMap) placeLayer = L.featureGroup().addTo(placesMap);
@@ -84,11 +86,11 @@ function initPlaces() {
           return option;
         }));
         if (results.length) renderPlace(results[0]);
-        else { $('#place-name').textContent = '没有找到地名'; $('#place-count').textContent = '0'; $('#place-states').textContent = '0'; $('#place-list').replaceChildren(); placeLayer?.clearLayers(); }
+        else { $('#place-name').textContent = 'No matching place names'; $('#place-count').textContent = '0'; $('#place-states').textContent = '0'; $('#place-list').replaceChildren(); placeLayer?.clearLayers(); }
       });
       renderPlace(placeData.find(place => place.name === 'Springfield') || placeData[0]);
     })
-    .catch(error => { $('#place-name').textContent = '数据载入失败'; $('#place-list').textContent = `无法读取地名数据：${error.message}。请通过本地服务器打开页面。`; });
+    .catch(error => { $('#place-name').textContent = 'Data could not load'; $('#place-list').textContent = `Could not load place-name data: ${error.message}. Open this site through a local web server.`; });
 }
 
 function renderPlace(place) {
@@ -97,7 +99,7 @@ function renderPlace(place) {
   $('#place-name').textContent = place.name;
   $('#place-count').textContent = place.count.toLocaleString();
   $('#place-states').textContent = new Set(place.states.map(point => point.state)).size;
-  $('#places-map-label').textContent = `${place.name} · ${place.count} 处`;
+  $('#places-map-label').textContent = `${place.name} · ${place.count} places`;
   const list = $('#place-list');
   list.replaceChildren();
   placeLayer?.clearLayers();
@@ -127,10 +129,10 @@ function initQuakes() {
         const [lon, lat] = feature.geometry?.coordinates || [];
         return Number.isFinite(lat) && Number.isFinite(lon) && lat >= 18 && lat <= 72 && lon >= -170 && lon <= -60 && Number.isFinite(feature.properties?.mag);
       });
-      $('#quake-updated').textContent = `USGS · ${new Date(data.metadata.generated).toLocaleString('zh-CN')}`;
+      $('#quake-updated').textContent = `USGS · ${new Date(data.metadata.generated).toLocaleString('en-US')}`;
       renderQuakes();
     })
-    .catch(error => { $('#quake-list').textContent = `无法读取 USGS 数据：${error.message}。请稍后重试。`; });
+    .catch(error => { $('#quake-list').textContent = `Could not load USGS data: ${error.message}. Try again later.`; });
 }
 
 function renderQuakes() {
@@ -148,9 +150,9 @@ function renderQuakes() {
     const marker = L.circleMarker([lat, lon], { radius: Math.max(4, Math.min(18, 3 + mag * 2)), color: '#fff', weight: 1, fillColor: mag >= 5 ? '#bd543b' : '#df8753', fillOpacity: .75 }).addTo(quakeLayer);
     const popup = document.createElement('div');
     const title = document.createElement('strong');
-    title.textContent = feature.properties.place || '未命名事件';
+    title.textContent = feature.properties.place || 'Unnamed event';
     const detail = document.createElement('div');
-    detail.textContent = `M ${mag.toFixed(1)} · ${new Date(feature.properties.time).toLocaleString('zh-CN')}`;
+    detail.textContent = `M ${mag.toFixed(1)} · ${new Date(feature.properties.time).toLocaleString('en-US')}`;
     popup.append(title, detail);
     marker.bindPopup(popup);
     markers.set(feature.id, marker);
@@ -159,11 +161,11 @@ function renderQuakes() {
   list.replaceChildren();
   filtered.slice(0, 35).forEach(feature => {
     const [lon, lat] = feature.geometry.coordinates;
-    list.append(makeRow(feature.properties.place || '未命名事件', `M ${feature.properties.mag.toFixed(1)}`, () => {
+    list.append(makeRow(feature.properties.place || 'Unnamed event', `M ${feature.properties.mag.toFixed(1)}`, () => {
       if (quakesMap) { quakesMap.flyTo([lat, lon], 7); markers.get(feature.id)?.openPopup(); }
     }));
   });
-  if (!filtered.length) list.textContent = '此震级范围内暂无事件。';
+  if (!filtered.length) list.textContent = 'No events meet this magnitude threshold.';
 }
 
 function distanceMiles(lat1, lon1, lat2, lon2) {
@@ -193,7 +195,7 @@ function initFootball() {
       select.value = 'Florida';
       renderFootball();
     })
-    .catch(error => { $('#team-name').textContent = '数据载入失败'; $('#team-list').textContent = `无法读取球员数据：${error.message}。`; });
+    .catch(error => { $('#team-name').textContent = 'Data could not load'; $('#team-list').textContent = `Could not load roster data: ${error.message}。`; });
 }
 
 function renderFootball() {
@@ -212,8 +214,8 @@ function renderFootball() {
   $('#team-instate').textContent = inState;
   $('#team-average').textContent = distances.length ? Math.round(average).toLocaleString() : '—';
   $('#team-median').textContent = distances.length ? Math.round(median).toLocaleString() : '—';
-  $('#football-map-label').textContent = `${team.school} · ${mapped} 位球员`;
-  $('#team-note').textContent = `名单共 ${team.roster} 人；${team.missing_coordinates} 人缺少可用家乡坐标，其中 ${team.non_us_unmapped} 人的家乡国家/地区字段非 USA。距离统计覆盖 ${mapped} 人，按球面最短距离到 ${team.venue} 估算。`;
+  $('#football-map-label').textContent = `${team.school} · ${mapped} players`;
+  $('#team-note').textContent = `Roster: ${team.roster} players; ${team.missing_coordinates} players lack usable hometown coordinates, including ${team.non_us_unmapped} players with a country or territory field other than USA. Distance statistics cover ${mapped} players, using great-circle miles to ${team.venue}.`;
   footballLayer?.clearLayers();
   const stadium = footballMap ? L.circleMarker([team.lat, team.lon], { radius: 10, color: '#fff', weight: 3, fillColor: '#164b5a', fillOpacity: 1 }).addTo(footballLayer).bindPopup(`${team.school} · ${team.venue}`) : null;
   const list = $('#team-list');
@@ -226,11 +228,11 @@ function renderFootball() {
       const heading = document.createElement('strong');
       heading.textContent = `${item.city}, ${item.state || item.country}`;
       const detail = document.createElement('div');
-      detail.textContent = `${item.players} 位球员 · 约 ${Math.round(distanceMiles(team.lat, team.lon, item.lat, item.lon))} 英里`;
+      detail.textContent = `${playerLabel(item.players)} · about ${Math.round(distanceMiles(team.lat, team.lon, item.lat, item.lon))} miles`;
       popup.append(heading, detail);
       marker.bindPopup(popup);
     }
-    if (list.childElementCount < 30) list.append(makeRow(`${item.city}, ${item.state || item.country}`, `${item.players} 人`, () => {
+    if (list.childElementCount < 30) list.append(makeRow(`${item.city}, ${item.state || item.country}`, playerLabel(item.players), () => {
       if (footballMap) { footballMap.flyTo([item.lat, item.lon], 7); marker?.openPopup(); }
     }));
   });
