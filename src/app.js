@@ -1,16 +1,36 @@
 const $ = (selector) => document.querySelector(selector);
-const views = { home: $('#home-view'), places: $('#places-view'), quakes: $('#quakes-view'), football: $('#football-view') };
-const titles = { home: 'Overview', places: 'Repeated place names', quakes: 'Recent earthquakes', football: 'SEC player hometowns' };
+
+function el(tag, props = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (value == null) continue;
+    if (key === 'class') node.className = value;
+    else if (key === 'text') node.textContent = value;
+    else if (key in node) node[key] = value;
+    else node.setAttribute(key, value);
+  }
+  for (const child of [].concat(children)) if (child != null) node.append(child);
+  return node;
+}
+
+const views = {
+  home: $('#home-view'), places: $('#places-view'), quakes: $('#quakes-view'), football: $('#football-view'),
+  nearest: $('#nearest-view'), territory: $('#territory-view'), solar: $('#solar-view'),
+};
+const titles = {
+  home: 'Overview', places: 'Repeated place names', quakes: 'Recent earthquakes', football: 'SEC player hometowns',
+  nearest: 'Nearest FBS / P4 program', territory: 'Weekly territory map', solar: 'Solar noon shift',
+};
 const tiles = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 let placesMap, quakesMap, placeLayer, quakeLayer, placeData = [], quakeData = [];
 let footballMap, footballLayer, footballData = [];
 
-function createMap(element, center = [39, -98], zoom = 4) {
+function createMap(element, center = [39, -98], zoom = 4, options = {}) {
   if (!window.L) {
     element.innerHTML = '<p class="map-error">The map library could not load. Check your connection.</p>';
     return null;
   }
-  const map = L.map(element, { zoomControl: false, scrollWheelZoom: false }).setView(center, zoom);
+  const map = L.map(element, { zoomControl: false, scrollWheelZoom: false, preferCanvas: !!options.preferCanvas }).setView(center, zoom);
   L.tileLayer(tiles, { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 16 }).addTo(map);
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   return map;
@@ -36,6 +56,18 @@ function show(view) {
   if (key === 'football') {
     if (!footballMap) initFootball();
     setTimeout(() => footballMap?.invalidateSize(), 0);
+  }
+  if (key === 'nearest') {
+    if (!nearestMap) initNearest();
+    setTimeout(() => nearestMap?.invalidateSize(), 0);
+  }
+  if (key === 'territory') {
+    if (!territoryMap) initTerritory();
+    setTimeout(() => territoryMap?.invalidateSize(), 0);
+  }
+  if (key === 'solar') {
+    if (!solarMap) initSolar();
+    setTimeout(() => solarMap?.invalidateSize(), 0);
   }
 }
 
@@ -171,7 +203,11 @@ function renderQuakes() {
 function distanceMiles(lat1, lon1, lat2, lon2) {
   const radians = value => value * Math.PI / 180;
   const dLat = radians(lat2 - lat1);
-  const dLon = radians(lon2 - lon1);
+  let lonDelta = lon2 - lon1;
+  // Wrap the longitude difference into [-180, 180] so points near the
+  // antimeridian (e.g. the western Aleutians at +179°) measure correctly.
+  lonDelta = ((lonDelta + 540) % 360) - 180;
+  const dLon = radians(lonDelta);
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(dLon / 2) ** 2;
   return 3958.8 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
@@ -240,6 +276,449 @@ function renderFootball() {
     footballMap.setView([38, -96], 4);
     stadium?.bringToFront();
   }
+}
+
+// ===========================================================================
+// Shared county-polygon views: nearest-program, weekly territory, solar shift.
+// ===========================================================================
+
+// Start on the contiguous US so county patterns are readable at desktop size.
+// Alaska and Hawaii remain in the data and can be reached by panning.
+function usBounds() {
+  return L.latLngBounds([[24, -125], [50, -66]]);
+}
+
+// Lazily-loaded, cached shared datasets. County geometry and the territory file
+// are shared by the nearest and territory views; the solar file is separate.
+let countyGeoPromise = null;
+let territoryPromise = null;
+let solarPromise = null;
+
+function fetchJson(url) {
+  return fetch(url).then(response => {
+    if (!response.ok) throw Error(`HTTP ${response.status}`);
+    return response.json();
+  });
+}
+
+function loadCountyGeo() {
+  if (!countyGeoPromise) countyGeoPromise = fetchJson('./public/data/counties_2025.geojson');
+  return countyGeoPromise;
+}
+function loadTerritory() {
+  if (!territoryPromise) territoryPromise = fetchJson('./public/data/football_territory_2025.json');
+  return territoryPromise;
+}
+function loadSolar() {
+  if (!solarPromise) solarPromise = fetchJson('./public/data/solar_counties_2025.json');
+  return solarPromise;
+}
+
+// Deterministic, readable palette for categorical (team) coloring.
+function teamColor(teamId) {
+  if (teamId == null) return '#cfd8dc';
+  const hue = (Number(teamId) * 47) % 360;
+  return `hsl(${hue}, 62%, 52%)`;
+}
+
+// Diverging blue (earlier) / amber (later) scale for signed solar shift.
+function solarColor(shift) {
+  const clamp = Math.max(-120, Math.min(120, shift));
+  const t = Math.min(1, Math.abs(clamp) / 120);
+  if (clamp < 0) {
+    // blue, deeper as magnitude grows
+    const light = 86 - t * 46;
+    return `hsl(210, 70%, ${light}%)`;
+  }
+  // amber, deeper as magnitude grows
+  const light = 86 - t * 46;
+  return `hsl(36, 85%, ${light}%)`;
+}
+
+function showDetailMessage(containerId, message) {
+  const container = $(`#${containerId}`);
+  if (container) container.replaceChildren(el('p', { class: 'panel-note', text: message }));
+}
+
+// -------------------------------- Nearest view --------------------------------
+let nearestMap, nearestLayer;
+let nearestReady = false;
+const nearestState = { geo: null, teams: null, polysByGeoid: new Map(), assignment: new Map() };
+
+function initNearest() {
+  nearestMap = createMap($('#nearest-map'), [39, -98], 4, { preferCanvas: true });
+  if (nearestMap) {
+    nearestLayer = L.featureGroup().addTo(nearestMap);
+    nearestMap.fitBounds(usBounds());
+  }
+  Promise.all([loadCountyGeo(), loadTerritory()])
+    .then(([geo, territory]) => {
+      nearestState.geo = geo;
+      nearestState.teams = territory.teams.filter(t => Number.isFinite(t.latitude) && Number.isFinite(t.longitude));
+      nearestState.preseason = territory.preseason;
+      buildNearestPolygons();
+      populateNearestTeams();
+      $('#nearest-mode').addEventListener('change', recomputeNearest);
+      $('#nearest-team').addEventListener('change', renderNearest);
+      nearestReady = true;
+      recomputeNearest();
+    })
+    .catch(error => showDetailMessage('nearest-detail', `Could not load county or program data: ${error.message}. Open this site through a local web server.`));
+}
+
+function buildNearestPolygons() {
+  if (!nearestLayer) return;
+  nearestLayer.clearLayers();
+  nearestState.polysByGeoid.clear();
+  nearestState.geo.features.forEach(feature => {
+    const geoid = feature.properties?.geoid;
+    if (!geoid) return;
+    const poly = L.geoJSON(feature, {
+      style: { weight: 0.4, color: '#ffffff', fillColor: '#cfd8dc', fillOpacity: 0.85 },
+    }).addTo(nearestLayer);
+    poly.on('click', () => selectNearestCounty(geoid));
+    nearestState.polysByGeoid.set(geoid, { layer: poly, props: feature.properties });
+  });
+}
+
+function populateNearestTeams() {
+  // Only teams that can ever be a "nearest FBS" winner belong in the focus list;
+  // recomputed per mode below. Start with all FBS teams, sorted by school.
+  const select = $('#nearest-team');
+  const fbs = nearestState.teams.filter(t => t.is_fbs).sort((a, b) => a.school.localeCompare(b.school));
+  select.replaceChildren(el('option', { value: '', text: 'All programs' }), ...fbs.map(t => el('option', { value: String(t.team_id), text: t.school })));
+}
+
+function nearestTeamPool(mode) {
+  return nearestState.teams.filter(t => mode === 'p4' ? t.is_p4 : t.is_fbs);
+}
+
+function recomputeNearest() {
+  if (!nearestReady) return;
+  const mode = $('#nearest-mode').value === 'p4' ? 'p4' : 'fbs';
+  const pool = nearestTeamPool(mode);
+  const teamById = new Map(pool.map(t => [t.team_id, t]));
+  nearestState.assignment.clear();
+  // Use the data builder's Census representative-point assignments. A polygon
+  // bounding-box center can fall far from its representative point, especially
+  // for irregular or multipart counties.
+  const owners = mode === 'p4' ? nearestState.preseason.nearest_p4 : nearestState.preseason.owners;
+  for (const [geoid, teamId] of Object.entries(owners)) {
+    nearestState.assignment.set(geoid, { teamId });
+  }
+  nearestState.teamById = teamById;
+  // Keep focus options in sync with the active pool.
+  const select = $('#nearest-team');
+  const current = select.value;
+  const sorted = [...pool].sort((a, b) => a.school.localeCompare(b.school));
+  select.replaceChildren(el('option', { value: '', text: 'All programs' }), ...sorted.map(t => el('option', { value: String(t.team_id), text: `${t.school}${t.conference ? ` · ${t.conference}` : ''}` })));
+  select.value = sorted.some(t => String(t.team_id) === current) ? current : '';
+  renderNearest();
+}
+
+function renderNearest() {
+  if (!nearestReady) return;
+  const focus = $('#nearest-team').value;
+  const focusId = focus ? Number(focus) : null;
+  const shownTeams = new Set();
+  let shownCount = 0;
+  for (const [geoid, entry] of nearestState.polysByGeoid) {
+    const assigned = nearestState.assignment.get(geoid);
+    if (!assigned) { entry.layer.setStyle({ fillColor: '#eceff1', fillOpacity: 0.4 }); continue; }
+    const isFocus = focusId == null || assigned.teamId === focusId;
+    entry.layer.setStyle({ fillColor: teamColor(assigned.teamId), fillOpacity: isFocus ? 0.85 : 0.12, weight: 0.4 });
+    if (isFocus) { shownCount++; shownTeams.add(assigned.teamId); }
+  }
+  $('#nearest-count').textContent = shownCount.toLocaleString();
+  $('#nearest-programs').textContent = shownTeams.size.toLocaleString();
+  const label = focusId != null ? nearestState.teamById.get(focusId)?.school : null;
+  $('#nearest-map-label').textContent = label ? `Nearest program · ${label}` : `Nearest ${$('#nearest-mode').value === 'p4' ? 'Power Four' : 'FBS'} program`;
+  const list = $('#nearest-list');
+  if (list) {
+    const counts = new Map();
+    for (const assigned of nearestState.assignment.values()) counts.set(assigned.teamId, (counts.get(assigned.teamId) || 0) + 1);
+    if (focusId == null) {
+      list.previousElementSibling.textContent = 'Programs with the most counties';
+      const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 20);
+      list.replaceChildren(...top.map(([id, count]) => makeRow(nearestState.teamById.get(id)?.school || `Team ${id}`, `${count} counties`, () => {
+        $('#nearest-team').value = String(id);
+        renderNearest();
+      })));
+    } else {
+      list.previousElementSibling.textContent = 'Counties nearest this team';
+      const counties = [...nearestState.assignment].filter(([, a]) => a.teamId === focusId).slice(0, 30);
+      list.replaceChildren(...counties.map(([geoid]) => makeRow(nearestState.polysByGeoid.get(geoid)?.props.namelsad || geoid, geoid, () => {
+        selectNearestCounty(geoid);
+        nearestMap?.flyToBounds(nearestState.polysByGeoid.get(geoid).layer.getBounds(), { maxZoom: 7 });
+      })));
+      if (!counties.length) list.textContent = 'No counties are nearest this program.';
+    }
+  }
+  const selected = $('#nearest-detail').dataset.selected;
+  if (selected) selectNearestCounty(selected);
+  else showDetailMessage('nearest-detail', 'Click a county to see its nearest program.');
+}
+
+function selectNearestCounty(geoid) {
+  const entry = nearestState.polysByGeoid.get(geoid);
+  const assigned = nearestState.assignment.get(geoid);
+  if (!entry) return;
+  const team = assigned ? nearestState.teamById.get(assigned.teamId) : null;
+  const detail = $('#nearest-detail');
+  detail.dataset.selected = geoid;
+  detail.replaceChildren(
+    el('div', { class: 'location-row' }, [
+      el('span', { text: entry.props.namelsad || entry.props.name || geoid }),
+      el('small', { text: team ? `${team.school}${team.conference ? ` · ${team.conference}` : ''}` : 'No program in range' }),
+    ]),
+  );
+  entry.layer.bindPopup(buildCountyPopup(entry.props.namelsad || entry.props.name || geoid, team ? `Nearest: ${team.school}${team.conference ? ` (${team.conference})` : ''}` : 'No program in range')).openPopup();
+}
+
+function buildCountyPopup(title, detail) {
+  const node = document.createElement('div');
+  node.append(el('strong', { text: title }), el('div', { text: detail }));
+  return node;
+}
+
+// -------------------------------- Territory view --------------------------------
+let territoryMap, territoryLayer;
+let territoryReady = false;
+const territoryState = { geo: null, data: null, polysByGeoid: new Map(), teamById: new Map(), ownersByWeek: new Map() };
+
+function initTerritory() {
+  territoryMap = createMap($('#territory-map'), [39, -98], 4, { preferCanvas: true });
+  if (territoryMap) {
+    territoryLayer = L.featureGroup().addTo(territoryMap);
+    territoryMap.fitBounds(usBounds());
+  }
+  Promise.all([loadCountyGeo(), loadTerritory()])
+    .then(([geo, data]) => {
+      territoryState.geo = geo;
+      territoryState.data = data;
+      territoryState.teamById = new Map(data.teams.map(t => [t.team_id, t]));
+      prepareTerritoryWeeks();
+      buildTerritoryPolygons();
+      populateTerritoryControls();
+      $('#territory-week').addEventListener('change', renderTerritory);
+      $('#territory-team').addEventListener('change', renderTerritory);
+      territoryReady = true;
+      renderTerritory();
+    })
+    .catch(error => showDetailMessage('territory-detail', `Could not load territory data: ${error.message}. Open this site through a local web server.`));
+}
+
+// Build an owners map per week. Week 0 is the preseason owners map; each later
+// week in the dataset provides a (possibly partial) owners map. Weeks are
+// applied cumulatively so a week with only transfers still carries prior owners.
+function prepareTerritoryWeeks() {
+  const data = territoryState.data;
+  const preseason = (data.preseason && data.preseason.owners) || {};
+  territoryState.ownersByWeek.clear();
+  let running = { ...preseason };
+  territoryState.ownersByWeek.set(0, { ...running });
+  const weeks = Array.isArray(data.weeks) ? [...data.weeks].sort((a, b) => a.week - b.week) : [];
+  for (const wk of weeks) {
+    if (wk.owners) running = { ...running, ...wk.owners };
+    territoryState.ownersByWeek.set(wk.week, { ...running });
+  }
+  territoryState.weekKeys = [...territoryState.ownersByWeek.keys()].sort((a, b) => a - b);
+}
+
+function buildTerritoryPolygons() {
+  if (!territoryLayer) return;
+  territoryLayer.clearLayers();
+  territoryState.polysByGeoid.clear();
+  territoryState.geo.features.forEach(feature => {
+    const geoid = feature.properties?.geoid;
+    if (!geoid) return;
+    const poly = L.geoJSON(feature, { style: { weight: 0.4, color: '#ffffff', fillColor: '#cfd8dc', fillOpacity: 0.85 } }).addTo(territoryLayer);
+    poly.on('click', () => selectTerritoryCounty(geoid));
+    territoryState.polysByGeoid.set(geoid, { layer: poly, props: feature.properties });
+  });
+}
+
+function populateTerritoryControls() {
+  const weekSelect = $('#territory-week');
+  weekSelect.replaceChildren(...territoryState.weekKeys.map(w => el('option', { value: String(w), text: w === 0 ? 'Week 0 · preseason' : `Week ${w}` })));
+  weekSelect.value = String(territoryState.weekKeys[0] ?? 0);
+  $('#territory-team').replaceChildren(el('option', { value: '', text: 'All teams holding land' }));
+}
+
+function currentTerritoryOwners() {
+  const week = Number($('#territory-week').value);
+  return territoryState.ownersByWeek.get(week) || territoryState.ownersByWeek.get(0) || {};
+}
+
+function renderTerritory() {
+  if (!territoryReady) return;
+  const owners = currentTerritoryOwners();
+  const teamSelect = $('#territory-team');
+  const previousFocus = teamSelect.value;
+  const activeIds = [...new Set(Object.values(owners))];
+  const activeTeams = activeIds.map(id => territoryState.teamById.get(id)).filter(Boolean)
+    .sort((a, b) => a.school.localeCompare(b.school));
+  teamSelect.replaceChildren(el('option', { value: '', text: 'All teams holding land' }),
+    ...activeTeams.map(t => el('option', { value: String(t.team_id), text: t.school })));
+  teamSelect.value = activeIds.some(id => String(id) === previousFocus) ? previousFocus : '';
+  const focus = $('#territory-team').value;
+  const focusId = focus ? Number(focus) : null;
+  const holders = new Set();
+  let shownCount = 0;
+  for (const [geoid, entry] of territoryState.polysByGeoid) {
+    const teamId = owners[geoid];
+    if (teamId == null) { entry.layer.setStyle({ fillColor: '#eceff1', fillOpacity: 0.4, weight: 0.4 }); continue; }
+    holders.add(teamId);
+    const isFocus = focusId == null || teamId === focusId;
+    entry.layer.setStyle({ fillColor: teamColor(teamId), fillOpacity: isFocus ? 0.85 : 0.12, weight: 0.4 });
+    if (isFocus) shownCount++;
+  }
+  $('#territory-count').textContent = shownCount.toLocaleString();
+  $('#territory-holders').textContent = holders.size.toLocaleString();
+  const weekLabel = Number($('#territory-week').value) === 0 ? 'Preseason' : `Week ${$('#territory-week').value}`;
+  const focusTeam = focusId != null ? territoryState.teamById.get(focusId)?.school : null;
+  $('#territory-map-label').textContent = focusTeam ? `${weekLabel} · ${focusTeam}` : `${weekLabel} · all teams`;
+  const list = $('#territory-list');
+  if (list) {
+    const counts = new Map();
+    for (const id of Object.values(owners)) counts.set(id, (counts.get(id) || 0) + 1);
+    if (focusId == null) {
+      list.previousElementSibling.textContent = 'Largest territories';
+      list.replaceChildren(...[...counts].sort((a, b) => b[1] - a[1]).slice(0, 20)
+        .map(([id, count]) => makeRow(territoryState.teamById.get(id)?.school || `Team ${id}`, `${count} counties`, () => {
+          teamSelect.value = String(id);
+          renderTerritory();
+        })));
+    } else {
+      list.previousElementSibling.textContent = 'Counties held by this team';
+      const counties = Object.entries(owners).filter(([, id]) => id === focusId).slice(0, 30);
+      list.replaceChildren(...counties.map(([geoid]) => makeRow(territoryState.polysByGeoid.get(geoid)?.props.namelsad || geoid, geoid, () => {
+        selectTerritoryCounty(geoid);
+        territoryMap?.flyToBounds(territoryState.polysByGeoid.get(geoid).layer.getBounds(), { maxZoom: 7 });
+      })));
+    }
+  }
+  const selected = $('#territory-detail').dataset.selected;
+  if (selected) selectTerritoryCounty(selected);
+  else showDetailMessage('territory-detail', 'Click a county to see its current holder.');
+}
+
+function selectTerritoryCounty(geoid) {
+  const entry = territoryState.polysByGeoid.get(geoid);
+  if (!entry) return;
+  const owners = currentTerritoryOwners();
+  const teamId = owners[geoid];
+  const team = teamId != null ? territoryState.teamById.get(teamId) : null;
+  const detail = $('#territory-detail');
+  detail.dataset.selected = geoid;
+  detail.replaceChildren(
+    el('div', { class: 'location-row' }, [
+      el('span', { text: entry.props.namelsad || entry.props.name || geoid }),
+      el('small', { text: team ? `${team.school}${team.conference ? ` · ${team.conference}` : ''}` : 'Unowned' }),
+    ]),
+  );
+  entry.layer.bindPopup(buildCountyPopup(entry.props.namelsad || entry.props.name || geoid, team ? `Held by ${team.school}${team.conference ? ` (${team.conference})` : ''}` : 'Unowned')).openPopup();
+}
+
+// -------------------------------- Solar view --------------------------------
+let solarMap, solarLayer;
+let solarReady = false;
+const solarState = { geo: null, byGeoid: new Map(), polysByGeoid: new Map() };
+
+function initSolar() {
+  solarMap = createMap($('#solar-map'), [39, -98], 4, { preferCanvas: true });
+  if (solarMap) {
+    solarLayer = L.featureGroup().addTo(solarMap);
+    solarMap.fitBounds(usBounds());
+  }
+  Promise.all([loadCountyGeo(), loadSolar()])
+    .then(([geo, solar]) => {
+      solarState.geo = geo;
+      solarState.byGeoid = new Map(solar.counties.map(c => [c.geoid, c]));
+      buildSolarPolygons();
+      populateSolarControls(solar.counties);
+      $('#solar-state').addEventListener('change', renderSolar);
+      $('#solar-min').addEventListener('input', renderSolar);
+      solarReady = true;
+      renderSolar();
+    })
+    .catch(error => showDetailMessage('solar-detail', `Could not load solar data: ${error.message}. Open this site through a local web server.`));
+}
+
+function buildSolarPolygons() {
+  if (!solarLayer) return;
+  solarLayer.clearLayers();
+  solarState.polysByGeoid.clear();
+  solarState.geo.features.forEach(feature => {
+    const geoid = feature.properties?.geoid;
+    if (!geoid) return;
+    const poly = L.geoJSON(feature, { style: { weight: 0.4, color: '#ffffff', fillColor: '#cfd8dc', fillOpacity: 0.85 } }).addTo(solarLayer);
+    poly.on('click', () => selectSolarCounty(geoid));
+    solarState.polysByGeoid.set(geoid, { layer: poly, props: feature.properties });
+  });
+}
+
+function populateSolarControls(counties) {
+  const states = [...new Set(counties.map(c => c.state))].sort();
+  const select = $('#solar-state');
+  select.replaceChildren(el('option', { value: '', text: 'All states' }), ...states.map(s => el('option', { value: s, text: s })));
+}
+
+function renderSolar() {
+  if (!solarReady) return;
+  const stateFilter = $('#solar-state').value;
+  const minAbs = Number($('#solar-min').value);
+  $('#solar-min-value').textContent = String(minAbs);
+  let shownCount = 0, maxAbs = 0;
+  for (const [geoid, entry] of solarState.polysByGeoid) {
+    const record = solarState.byGeoid.get(geoid);
+    const shift = record ? record.solar_noon_shift_minutes : null;
+    const passes = record && Math.abs(shift) >= minAbs && (!stateFilter || record.state === stateFilter);
+    if (!record) { entry.layer.setStyle({ fillColor: '#eceff1', fillOpacity: 0.3, weight: 0.4 }); continue; }
+    if (passes) {
+      entry.layer.setStyle({ fillColor: solarColor(shift), fillOpacity: 0.85, weight: 0.4 });
+      shownCount++;
+      maxAbs = Math.max(maxAbs, Math.abs(shift));
+    } else {
+      entry.layer.setStyle({ fillColor: '#eceff1', fillOpacity: 0.12, weight: 0.4 });
+    }
+  }
+  $('#solar-count').textContent = shownCount.toLocaleString();
+  $('#solar-max').textContent = shownCount ? maxAbs.toFixed(1) : '—';
+  $('#solar-map-label').textContent = stateFilter ? `Solar shift · ${stateFilter}` : 'Solar shift · all states';
+  const list = $('#solar-list');
+  if (list) {
+    const matches = [...solarState.byGeoid.values()].filter(r => Math.abs(r.solar_noon_shift_minutes) >= minAbs && (!stateFilter || r.state === stateFilter));
+    list.replaceChildren(...matches.slice(0, 30).map(r => makeRow(`${r.name}, ${r.state}`, `${r.solar_noon_shift_minutes > 0 ? '+' : ''}${r.solar_noon_shift_minutes.toFixed(1)} min`, () => {
+      selectSolarCounty(r.geoid);
+      solarMap?.flyTo([r.lat, r.lon], 7);
+    })));
+    if (!matches.length) list.textContent = 'No counties match these filters.';
+  }
+  const selected = $('#solar-detail').dataset.selected;
+  if (selected && shownCount) selectSolarCounty(selected);
+  else showDetailMessage('solar-detail', shownCount ? 'Click a county to see its signed shift and time zone.' : 'No counties match these filters. Lower the minimum shift or choose another state.');
+}
+
+function selectSolarCounty(geoid) {
+  const entry = solarState.polysByGeoid.get(geoid);
+  const record = solarState.byGeoid.get(geoid);
+  if (!entry) return;
+  const detail = $('#solar-detail');
+  detail.dataset.selected = geoid;
+  if (!record) {
+    detail.replaceChildren(el('div', { class: 'location-row' }, [
+      el('span', { text: entry.props.namelsad || entry.props.name || geoid }),
+      el('small', { text: 'No solar data for this county' }),
+    ]));
+    return;
+  }
+  const signed = (record.solar_noon_shift_minutes >= 0 ? '+' : '') + record.solar_noon_shift_minutes.toFixed(1);
+  detail.replaceChildren(el('div', { class: 'location-row' }, [
+    el('span', { text: `${record.name}, ${record.state}` }),
+    el('small', { text: `${signed} min · ${record.timezone}` }),
+  ]));
+  entry.layer.bindPopup(buildCountyPopup(`${record.name}, ${record.state}`, `${signed} min from 12:00 · ${record.timezone}`)).openPopup();
 }
 
 show(location.hash.slice(1) || 'home');
