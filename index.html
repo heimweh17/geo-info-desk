@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b3a">
+  <meta name="description" content="美国公开地理数据的地图实验室">
+  <title>Geo Info Desk · 地图数据实验室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyo1nq+vFWkhi+o=" crossorigin="">
+  <link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="专题导航">
+      <a class="brand" href="#home" aria-label="Geo Info Desk 首页"><span class="brand-mark">G<span>•</span></span><span>Geo Info Desk<small>地图数据实验室</small></span></a>
+      <div class="sidebar-heading">探索专题</div>
+      <nav class="nav-list" id="topic-nav">
+        <button class="nav-item active" data-view="home"><span class="nav-icon">⌗</span><span>总览</span></button>
+        <button class="nav-item" data-view="places"><span class="nav-icon">◎</span><span>重名城市</span><span class="nav-tag">已上线</span></button>
+        <button class="nav-item" data-view="quakes"><span class="nav-icon">◌</span><span>近期地震</span><span class="nav-tag">实时</span></button>
+        <button class="nav-item" data-view="football"><span class="nav-icon">◈</span><span>SEC 球员家乡</span><span class="nav-tag">2025</span></button>
+      </nav>
+      <div class="sidebar-heading upcoming-heading">正在筹备</div>
+      <div class="upcoming"><span>◇</span><div>球队领地地图<small>每周流转规则评估中</small></div></div>
+      <div class="upcoming"><span>▦</span><div>城市品牌方格<small>门店覆盖数据评估中</small></div></div>
+      <div class="sidebar-bottom"><div class="source-dot"></div><span>公开数据 · 可复现方法</span></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar"><button class="menu-button" id="menu-button" aria-label="打开导航" aria-expanded="false">☰</button><span class="topbar-trail">美国地理资料 <span>/</span> <strong id="page-trail">总览</strong></span><a class="github-link" href="https://github.com/heimweh17/geo-info-desk" target="_blank" rel="noopener noreferrer">GitHub ↗</a></header>
+      <section id="home-view" class="view active" aria-labelledby="home-title">
+        <div class="home-hero"><div class="hero-copy"><div class="hero-label"><span class="live-pulse"></span> 美国公开数据地图集</div><h1 id="home-title">让数据，<br>回到地图上。</h1><p>一个持续生长的地理信息工作台。选择一个专题，从全国视角走进具体地点、记录和差异。</p><button class="primary-button" data-open="places">开始探索地图 <span aria-hidden="true">↗</span></button></div><div class="hero-map" aria-hidden="true"><div class="grid-overlay"></div><span class="map-label label-west">西部</span><span class="map-label label-east">东部</span><i class="pin pin-a"></i><i class="pin pin-b"></i><i class="pin pin-c"></i><i class="pin pin-d"></i><i class="pin pin-e"></i><div class="hero-map-caption">38°N / 97°W <span>美国本土</span></div></div></div>
+        <div class="section-heading"><div><h2>选择一张地图</h2><p>每个专题都有独立的视角和筛选方式。</p></div><span class="catalog-count">03 个可探索专题</span></div>
+        <div class="catalog-grid"><button class="topic-card card-places" data-open="places"><div class="card-graphic places-graphic"><span>Springfield</span><span>Franklin</span><span>Clinton</span><span>Madison</span></div><div class="card-content"><div class="card-meta">人口普查局 · 地名</div><h3>多少个地方<br>叫同一个名字？</h3><p>查找全美重复的城市与社区名称，看看它们散布在哪些州。</p><span class="card-cta">打开地图 <b>↗</b></span></div></button><button class="topic-card card-quakes" data-open="quakes"><div class="card-graphic quake-graphic"><div class="quake-ring ring-one"></div><div class="quake-ring ring-two"></div><div class="quake-ring ring-three"></div><span class="quake-center"></span></div><div class="card-content"><div class="card-meta">USGS · 最近 7 天</div><h3>地表之下，<br>哪里正在活动？</h3><p>查看美国及周边最近一周的地震，按震级筛选并定位事件。</p><span class="card-cta">打开地图 <b>↗</b></span></div></button></div>
+        <button class="football-feature" data-open="football"><div><span>2025 赛季 · SEC 16 所学校</span><h2>球员从哪里来到这支球队？</h2><p>切换 Florida、Ole Miss、Georgia 等学校，查看家乡分布、州内人数与到主场的近似距离。</p><strong>探索球员家乡 ↗</strong></div><div class="football-feature-graphic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></button>
+        <div class="roadmap"><div><span class="roadmap-kicker">下一组地图</span><h2>从球队领地到城市空间</h2><p>球队领地、最近 FBS 大学与门店覆盖正在评估数据可用性。新专题会沿用地图、筛选与数据处理组件，同时保留自己的叙事方式。</p></div><div class="roadmap-items"><span>FBS / P4 最近球队</span><span>每周球队领地流转</span><span>门店品牌方格</span></div></div>
+      </section>
+
+      <section id="places-view" class="view data-view" aria-labelledby="places-title"><div class="view-intro"><div><span class="eyebrow">地名档案 / Census Gazetteer</span><h1 id="places-title">重名城市地图</h1><p>同一个名字，散落在不同的州。选一个地名，看它在全美的位置。</p></div><a class="source-link" href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html" target="_blank" rel="noopener noreferrer">查看原始数据 ↗</a></div><div class="workspace"><div class="control-panel"><label for="place-search">查找地名</label><input id="place-search" type="search" placeholder="例如 Springfield" autocomplete="off"><label for="place-select">热门重名地点</label><select id="place-select"></select><div class="divider"></div><div class="stat-label">当前地名</div><div class="featured-name" id="place-name">载入中…</div><div class="metric-row"><div><strong id="place-count">—</strong><span>处地点</span></div><div><strong id="place-states">—</strong><span>个州 / 地区</span></div></div><div class="divider"></div><div class="list-heading">地点列表</div><div id="place-list" class="location-list" aria-live="polite"></div><p class="panel-note">“地点”采用 Census 的 place 分类，包含建制地与人口普查指定地区；坐标为代表点，非行政边界。</p></div><div class="map-panel"><div id="places-map" class="map" role="img" aria-label="重名地点分布地图"></div><div class="map-overlay"><span class="overlay-dot blue"></span><span id="places-map-label">地点分布</span></div></div></div><div class="method-strip"><strong>数据口径</strong><span>2025 Census 全国 Places Gazetteer。名称去除行政类型后比较；不同州的同名地点分别计数。具体处理方法见仓库数据文档。</span></div></section>
+
+      <section id="quakes-view" class="view data-view" aria-labelledby="quakes-title"><div class="view-intro"><div><span class="eyebrow">实时观测 / USGS</span><h1 id="quakes-title">近期地震地图</h1><p>过去七天，美国及周边记录了什么？调整最低震级，查看事件分布。</p></div><a class="source-link" href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener noreferrer">查看 USGS 数据 ↗</a></div><div class="workspace"><div class="control-panel"><label for="magnitude-filter">最低震级 <strong id="magnitude-value">2.5</strong></label><input type="range" id="magnitude-filter" min="0" max="6" step="0.5" value="2.5"><div class="range-labels"><span>0</span><span>3</span><span>6+</span></div><div class="divider"></div><div class="stat-label">最近 7 天</div><div class="metric-row quake-metrics"><div><strong id="quake-count">—</strong><span>条符合筛选</span></div><div><strong id="quake-max">—</strong><span>最高震级</span></div></div><div class="divider"></div><div class="list-heading">最新事件</div><div id="quake-list" class="location-list" aria-live="polite"><p class="loading-copy">正在读取 USGS 数据…</p></div><p class="panel-note">地图按位置范围显示美国及周边事件；震级是测量值，不表示预警。数据会随 USGS 修订。</p></div><div class="map-panel"><div id="quakes-map" class="map" role="img" aria-label="美国近期地震分布地图"></div><div class="map-overlay"><span class="overlay-dot orange"></span><span id="quake-updated">USGS 实时数据</span></div></div></div><div class="method-strip"><strong>数据口径</strong><span>USGS 过去 7 天 GeoJSON feed；筛选中心点位于纬度 18–72°N、经度 170–60°W 的事件，含阿拉斯加和周边海域。</span></div></section>
+      <section id="football-view" class="view data-view" aria-labelledby="football-title"><div class="view-intro"><div><span class="eyebrow">大学橄榄球 / 2025 SEC</span><h1 id="football-title">球员家乡地图</h1><p>选择学校，查看球员名单记录的家乡。距离以家乡坐标到球队主场的球面距离估算。</p></div><a class="source-link" href="https://github.com/sportsdataverse/cfbfastR-data" target="_blank" rel="noopener noreferrer">查看球员数据 ↗</a></div><div class="workspace"><div class="control-panel"><label for="team-select">选择学校</label><select id="team-select"></select><label class="checkbox-label"><input id="include-international" type="checkbox" disabled>包括非 USA 家乡（来源缺坐标）</label><div class="divider"></div><div class="stat-label">2025 名单</div><div class="featured-name" id="team-name">载入中…</div><div class="metric-row football-metrics"><div><strong id="team-mapped">—</strong><span>有坐标球员</span></div><div><strong id="team-instate">—</strong><span>州内球员</span></div></div><div class="metric-row football-metrics"><div><strong id="team-average">—</strong><span>平均距离 · 英里</span></div><div><strong id="team-median">—</strong><span>中位数 · 英里</span></div></div><div class="divider"></div><div class="list-heading">主要家乡</div><div id="team-list" class="location-list" aria-live="polite"></div><p class="panel-note" id="team-note">距离只计算有家乡坐标的球员。地图点的大小代表来自该地的球员人数。</p></div><div class="map-panel"><div id="football-map" class="map" role="img" aria-label="SEC 球员家乡分布地图"></div><div class="map-overlay"><span class="overlay-dot blue"></span><span id="football-map-label">球员家乡</span></div></div></div><div class="method-strip"><strong>数据口径</strong><span>sportsdataverse 的 2025 球员名单 `home_*` 字段与球队主场坐标。家乡不是出生地或高中地址；平均数和中位数仅用有坐标记录，距离为球面最短距离。</span></div></section>
+      <footer>Geo Info Desk <span>·</span> 地图用于探索，来源与口径随专题标注。</footer>
+    </main>
+  </div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
