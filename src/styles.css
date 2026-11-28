@@ -134,6 +134,14 @@ body.on-data-view{overflow:hidden}
 .control-panel select,.control-panel input[type=search]{width:100%;height:34px;background:var(--surface);border:1px solid var(--line-strong);border-radius:4px;padding:0 9px;color:var(--ink);font-size:12px;margin-bottom:13px;outline:0}
 .control-panel select:focus,.control-panel input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .control-panel input[type=range]{accent-color:var(--accent);width:100%;margin:5px 0}
+
+/* Searchable selects: a filter input sits directly above its native select so
+   the list stays keyboard- and mouse-usable. The empty-match note mirrors the
+   rail's filter feedback. */
+.control-panel input[type=search]+label{margin-top:2px}
+.select-empty{margin:-7px 0 12px;font-size:10.5px;color:var(--muted)}
+.leaflet-tooltip.intl-label{background:#fff;border:1px solid var(--coral);color:var(--coral);font-family:var(--mono);font-size:9.5px;font-weight:650;letter-spacing:.02em;padding:1px 5px;box-shadow:0 1px 4px #14203022}
+.leaflet-tooltip.intl-label::before{display:none}
 .range-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--faint);margin-bottom:11px}
 .checkbox-label{display:flex!important;justify-content:flex-start!important;align-items:flex-start!important;gap:8px;margin:2px 0 12px!important;line-height:1.4;font-weight:500!important;color:var(--ink-2)}
 .checkbox-label input{margin:0;accent-color:var(--accent)}
@@ -205,3 +213,8 @@ body.on-data-view{overflow:hidden}
   .view-intro{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.nri-scale { margin: -3px 0 12px; }
+.nri-scale-bar { height: 8px; border-radius: 3px; background: linear-gradient(90deg, hsl(48 70% 92%), hsl(24 80% 66%), hsl(0 90% 40%)); }
+.nri-scale-labels { display: flex; justify-content: space-between; font: 10px var(--mono); color: var(--muted); margin-top: 4px; }
+.nri-scale-nodata { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--muted); margin-top: 4px; }
+.nri-scale-nodata span { width: 9px; height: 9px; background: #cfd8dc; border: 1px solid var(--line); }

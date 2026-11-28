@@ -17,11 +17,13 @@ const views = {
   home: $('#home-view'), places: $('#places-view'), quakes: $('#quakes-view'), football: $('#football-view'),
   nearest: $('#nearest-view'), territory: $('#territory-view'), solar: $('#solar-view'),
   travel: $('#travel-view'), tornado: $('#tornado-view'), wind: $('#wind-view'),
+  nri: $('#nri-view'), roads: $('#roads-view'),
 };
 const titles = {
-  home: 'Atlas overview', places: 'Repeated place names', quakes: 'Recent earthquakes', football: 'SEC player hometowns',
+  home: 'Atlas overview', places: 'Repeated place names', quakes: 'Recent earthquakes', football: 'College football player hometowns',
   nearest: 'Nearest FBS / P4 program', territory: 'Football territory map', solar: 'Solar noon offset',
   travel: 'College football travel', tornado: 'Tornado reports', wind: 'Wind turbine grid',
+  nri: 'County risk index', roads: 'Primary road network',
 };
 const tiles = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 let placesMap, quakesMap, placeLayer, quakeLayer, placeData = [], quakeData = [];
@@ -84,7 +86,11 @@ function show(view) {
     if (!solarMap) initSolar();
     setTimeout(() => solarMap?.invalidateSize(), 0);
   }
-  if (['travel', 'tornado', 'wind'].includes(key)) window.GeoAdditionalMaps?.show(key);
+  if (key === 'nri') {
+    if (!nriMap) initNri();
+    setTimeout(() => nriMap?.invalidateSize(), 0);
+  }
+  if (['travel', 'tornado', 'wind', 'roads'].includes(key)) window.GeoAdditionalMaps?.show(key);
 }
 
 document.querySelectorAll('[data-view], [data-open]').forEach(button => button.addEventListener('click', () => show(button.dataset.view || button.dataset.open)));
@@ -136,6 +142,49 @@ function makeRow(main, detail, onClick) {
 }
 
 const playerLabel = count => `${count} ${count === 1 ? 'player' : 'players'}`;
+
+// Reusable searchable <select>: a text input filters the native select beneath
+// it while the select stays fully usable with mouse and keyboard. The caller
+// keeps its own `change` listener on the select; this helper rebuilds the
+// option list as the user types, preserves the chosen value when it still
+// matches, and dispatches `change` when the filtered selection moves so the
+// caller re-renders. Empty matches show the provided feedback element.
+function attachSearchableSelect(input, select, config) {
+  const { options, labelOf, valueOf, emptyEl } = config;
+  const getOptions = typeof options === 'function' ? options : () => options;
+  const optionFor = item => {
+    const option = document.createElement('option');
+    option.value = valueOf(item);
+    option.textContent = labelOf(item);
+    return option;
+  };
+  const rebuild = (fromInput) => {
+    const query = input.value.trim().toLowerCase();
+    const previous = select.value;
+    const all = getOptions();
+    const matches = query
+      ? all.filter(item => labelOf(item).toLowerCase().includes(query))
+      : all.slice();
+    select.replaceChildren(...matches.map(optionFor));
+    if (emptyEl) emptyEl.hidden = matches.length !== 0;
+    input.setAttribute('aria-expanded', String(matches.length !== 0));
+    if (!matches.length) return;
+    const keep = matches.some(item => valueOf(item) === previous);
+    const nextValue = keep ? previous : valueOf(matches[0]);
+    select.value = nextValue;
+    // Only tell the caller to re-render when the search actually changed the
+    // selection; a no-op keeps the current map/stats untouched.
+    if (fromInput && nextValue !== previous) select.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  input.addEventListener('input', () => rebuild(true));
+  // ArrowDown from the input hands keyboard focus to the option list.
+  input.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown') { event.preventDefault(); select.focus(); }
+  });
+  rebuild(false);
+  // Expose a refresh for callers whose option set changes (e.g. travel year).
+  return { refresh: () => rebuild(false) };
+}
 
 function initPlaces() {
   placesMap = createMap($('#places-map'));
@@ -259,65 +308,106 @@ function distanceMiles(lat1, lon1, lat2, lon2) {
 function initFootball() {
   footballMap = createMap($('#football-map'));
   if (footballMap) footballLayer = L.featureGroup().addTo(footballMap);
-  fetch('./public/data/sec_hometowns_2025.json')
+  fetch('./public/data/p4_hometowns_2025.json')
     .then(response => { if (!response.ok) throw Error(`HTTP ${response.status}`); return response.json(); })
     .then(data => {
       footballData = data.teams;
       const select = $('#team-select');
-      footballData.forEach(team => {
-        const option = document.createElement('option');
-        option.value = team.school;
-        option.textContent = team.school;
-        select.append(option);
+      const sorted = [...footballData].sort((a, b) => a.school.localeCompare(b.school));
+      attachSearchableSelect($('#team-search'), select, {
+        options: sorted,
+        labelOf: team => team.school,
+        valueOf: team => team.school,
+        emptyEl: $('#team-select-empty'),
       });
       select.addEventListener('change', renderFootball);
       $('#include-international').addEventListener('change', renderFootball);
-      select.value = 'Florida';
+      if (footballData.some(team => team.school === 'Florida')) select.value = 'Florida';
       renderFootball();
     })
-    .catch(error => { $('#team-name').textContent = 'Data could not load'; $('#team-list').textContent = `Could not load roster data: ${error.message}。`; });
+    .catch(error => { $('#team-name').textContent = 'Data could not load'; $('#team-list').textContent = `Could not load roster data: ${error.message}. Open this site through a local web server.`; });
 }
 
 function renderFootball() {
   const team = footballData.find(item => item.school === $('#team-select').value);
   if (!team) return;
   const includeInternational = $('#include-international').checked;
-  const locations = team.locations.filter(item => includeInternational || item.country === 'USA');
-  const mapped = locations.reduce((total, item) => total + item.players, 0);
-  const inState = team.locations.filter(item => item.country === 'USA' && item.state === team.state).reduce((total, item) => total + item.players, 0);
-  const distances = locations.flatMap(item => Array(item.players).fill(distanceMiles(team.lat, team.lon, item.lat, item.lon))).sort((a, b) => a - b);
+  // USA hometowns always contribute; international country points only when the
+  // toggle is on. Each international entry is one approximate country label
+  // point shared by that country's players.
+  const usaLocations = team.locations.filter(item => item.country === 'USA');
+  const intlLocations = includeInternational ? (team.international_locations || []) : [];
+  const usaMapped = usaLocations.reduce((total, item) => total + item.players, 0);
+  const intlMapped = intlLocations.reduce((total, item) => total + item.players, 0);
+  const mapped = usaMapped + intlMapped;
+  // In-state stays USA-only by definition.
+  const inState = usaLocations.filter(item => item.state === team.state).reduce((total, item) => total + item.players, 0);
+  // One distance per player: USA to hometown point, international to the
+  // approximate country representative point.
+  const distances = [
+    ...usaLocations.flatMap(item => Array(item.players).fill(distanceMiles(team.lat, team.lon, item.lat, item.lon))),
+    ...intlLocations.flatMap(item => Array(item.players).fill(distanceMiles(team.lat, team.lon, item.lat, item.lon))),
+  ].sort((a, b) => a - b);
   const average = distances.length ? distances.reduce((sum, value) => sum + value, 0) / distances.length : 0;
   const middle = Math.floor(distances.length / 2);
   const median = distances.length ? (distances[middle] + distances[Math.floor((distances.length - 1) / 2)]) / 2 : 0;
-  $('#team-name').textContent = team.school;
+  $('#team-name').textContent = `${team.school} (${includeInternational ? 'including non-USA' : 'USA hometowns'})`;
   $('#team-mapped').textContent = mapped;
+  $('#team-mapped-label').textContent = includeInternational ? 'Players mapped · incl. non-USA' : 'Players mapped · USA';
   $('#team-instate').textContent = inState;
   $('#team-average').textContent = distances.length ? Math.round(average).toLocaleString() : '—';
   $('#team-median').textContent = distances.length ? Math.round(median).toLocaleString() : '—';
   $('#football-map-label').textContent = `${team.school} · ${mapped} players`;
-  $('#team-note').textContent = `Roster: ${team.roster} players; ${team.missing_coordinates} players lack usable hometown coordinates, including ${team.non_us_unmapped} players with a country or territory field other than USA. Distance statistics cover ${mapped} players, using great-circle miles to ${team.venue}.`;
+  const intlTotal = (team.international_locations || []).reduce((total, item) => total + item.players, 0);
+  const unmapped = team.missing_coordinates + team.non_us_unmapped;
+  $('#team-note').textContent = `${mapped} of ${team.roster} roster players mapped${includeInternational && intlMapped ? `, including ${intlMapped} at approximate country points` : ''}. ${unmapped} could not be located; ${intlTotal} non-USA players have country points. Distances use great-circle miles to ${team.venue}.`;
   footballLayer?.clearLayers();
   const stadium = footballMap ? L.circleMarker([team.lat, team.lon], { radius: 10, color: '#fff', weight: 3, fillColor: '#162e65', fillOpacity: 1 }).addTo(footballLayer).bindPopup(`${team.school} · ${team.venue}`) : null;
   const list = $('#team-list');
   list.replaceChildren();
-  locations.forEach(item => {
+  // USA hometown markers.
+  usaLocations.forEach(item => {
     let marker;
     if (footballLayer) {
       marker = L.circleMarker([item.lat, item.lon], { radius: Math.min(17, 5 + Math.sqrt(item.players) * 2), color: '#fff', weight: 1.5, fillColor: '#2855bf', fillOpacity: .82 }).addTo(footballLayer);
       const popup = document.createElement('div');
       const heading = document.createElement('strong');
-      heading.textContent = `${item.city}, ${item.state || item.country}`;
+      heading.textContent = `${item.city}, ${item.state}`;
       const detail = document.createElement('div');
       detail.textContent = `${playerLabel(item.players)} · about ${Math.round(distanceMiles(team.lat, team.lon, item.lat, item.lon))} miles`;
       popup.append(heading, detail);
       marker.bindPopup(popup);
     }
-    if (list.childElementCount < 30) list.append(makeRow(`${item.city}, ${item.state || item.country}`, playerLabel(item.players), () => {
+    if (list.childElementCount < 30) list.append(makeRow(`${item.city}, ${item.state}`, playerLabel(item.players), () => {
       if (footballMap) { footballMap.flyTo([item.lat, item.lon], 7); marker?.openPopup(); }
     }));
   });
+  // Visibly distinct international markers with a permanent country label.
+  intlLocations.forEach(item => {
+    let marker;
+    if (footballLayer) {
+      marker = L.circleMarker([item.lat, item.lon], { radius: Math.min(17, 6 + Math.sqrt(item.players) * 2), color: '#7a2f12', weight: 2, fillColor: '#e08a3c', fillOpacity: .9, dashArray: '3 2' }).addTo(footballLayer);
+      marker.bindTooltip(item.country, { permanent: true, direction: 'top', className: 'intl-label' });
+      const popup = document.createElement('div');
+      const heading = document.createElement('strong');
+      heading.textContent = `${item.country} (approximate)`;
+      const detail = document.createElement('div');
+      detail.textContent = `${playerLabel(item.players)} · country label point, not a hometown`;
+      popup.append(heading, detail);
+      marker.bindPopup(popup);
+    }
+    if (list.childElementCount < 40) list.append(makeRow(`${item.country} · non-USA`, playerLabel(item.players), () => {
+      if (footballMap) { footballMap.flyTo([item.lat, item.lon], 4); marker?.openPopup(); }
+    }));
+  });
   if (footballMap) {
-    footballMap.setView([38, -96], 4);
+    // With international markers on, fit all points so overseas labels show;
+    // otherwise keep the readable contiguous-US view.
+    if (includeInternational && intlLocations.length && footballLayer.getLayers().length) {
+      footballMap.fitBounds(footballLayer.getBounds().pad(0.15));
+    } else {
+      footballMap.setView([38, -96], 4);
+    }
     stadium?.bringToFront();
   }
 }
@@ -385,7 +475,7 @@ function showDetailMessage(containerId, message) {
 }
 
 // -------------------------------- Nearest view --------------------------------
-let nearestMap, nearestLayer;
+let nearestMap, nearestLayer, nearestSearch;
 let nearestReady = false;
 const nearestState = { geo: null, teams: null, polysByGeoid: new Map(), assignment: new Map() };
 
@@ -401,7 +491,12 @@ function initNearest() {
       nearestState.teams = territory.teams.filter(t => Number.isFinite(t.latitude) && Number.isFinite(t.longitude));
       nearestState.preseason = territory.preseason;
       buildNearestPolygons();
-      populateNearestTeams();
+      nearestSearch = attachSearchableSelect($('#nearest-search'), $('#nearest-team'), {
+        options: () => [{ team_id: '', school: 'All programs' }, ...nearestTeamPool($('#nearest-mode').value).sort((a, b) => a.school.localeCompare(b.school))],
+        labelOf: team => team.school,
+        valueOf: team => String(team.team_id),
+        emptyEl: $('#nearest-team-empty'),
+      });
       $('#nearest-mode').addEventListener('change', recomputeNearest);
       $('#nearest-team').addEventListener('change', renderNearest);
       nearestReady = true;
@@ -425,14 +520,6 @@ function buildNearestPolygons() {
   });
 }
 
-function populateNearestTeams() {
-  // Only teams that can ever be a "nearest FBS" winner belong in the focus list;
-  // recomputed per mode below. Start with all FBS teams, sorted by school.
-  const select = $('#nearest-team');
-  const fbs = nearestState.teams.filter(t => t.is_fbs).sort((a, b) => a.school.localeCompare(b.school));
-  select.replaceChildren(el('option', { value: '', text: 'All programs' }), ...fbs.map(t => el('option', { value: String(t.team_id), text: t.school })));
-}
-
 function nearestTeamPool(mode) {
   return nearestState.teams.filter(t => mode === 'p4' ? t.is_p4 : t.is_fbs);
 }
@@ -451,12 +538,9 @@ function recomputeNearest() {
     nearestState.assignment.set(geoid, { teamId });
   }
   nearestState.teamById = teamById;
-  // Keep focus options in sync with the active pool.
-  const select = $('#nearest-team');
-  const current = select.value;
-  const sorted = [...pool].sort((a, b) => a.school.localeCompare(b.school));
-  select.replaceChildren(el('option', { value: '', text: 'All programs' }), ...sorted.map(t => el('option', { value: String(t.team_id), text: `${t.school}${t.conference ? ` · ${t.conference}` : ''}` })));
-  select.value = sorted.some(t => String(t.team_id) === current) ? current : '';
+  // The search helper refreshes its list against the active FBS/P4 pool.
+  $('#nearest-search').value = '';
+  nearestSearch.refresh();
   renderNearest();
 }
 
@@ -526,7 +610,7 @@ function buildCountyPopup(title, detail) {
 }
 
 // -------------------------------- Territory view --------------------------------
-let territoryMap, territoryLayer;
+let territoryMap, territoryLayer, territorySearch;
 let territoryReady = false;
 const territoryState = { geo: null, data: null, polysByGeoid: new Map(), teamById: new Map(), ownersByWeek: new Map() };
 
@@ -544,7 +628,17 @@ function initTerritory() {
       prepareTerritoryWeeks();
       buildTerritoryPolygons();
       populateTerritoryControls();
-      $('#territory-week').addEventListener('change', renderTerritory);
+      territorySearch = attachSearchableSelect($('#territory-search'), $('#territory-team'), {
+        options: territoryTeamOptions,
+        labelOf: team => team.school,
+        valueOf: team => String(team.team_id),
+        emptyEl: $('#territory-team-empty'),
+      });
+      $('#territory-week').addEventListener('change', () => {
+        $('#territory-search').value = '';
+        territorySearch.refresh();
+        renderTerritory();
+      });
       $('#territory-team').addEventListener('change', renderTerritory);
       territoryReady = true;
       renderTerritory();
@@ -586,7 +680,6 @@ function populateTerritoryControls() {
   const weekSelect = $('#territory-week');
   weekSelect.replaceChildren(...territoryState.weekKeys.map(w => el('option', { value: String(w), text: w === 0 ? 'Week 0 · preseason' : `Week ${w}` })));
   weekSelect.value = String(territoryState.weekKeys[0] ?? 0);
-  $('#territory-team').replaceChildren(el('option', { value: '', text: 'All teams holding land' }));
 }
 
 function currentTerritoryOwners() {
@@ -594,17 +687,17 @@ function currentTerritoryOwners() {
   return territoryState.ownersByWeek.get(week) || territoryState.ownersByWeek.get(0) || {};
 }
 
+function territoryTeamOptions() {
+  const activeIds = [...new Set(Object.values(currentTerritoryOwners()))];
+  const activeTeams = activeIds.map(id => territoryState.teamById.get(id)).filter(Boolean)
+    .sort((a, b) => a.school.localeCompare(b.school));
+  return [{ team_id: '', school: 'All teams holding land' }, ...activeTeams];
+}
+
 function renderTerritory() {
   if (!territoryReady) return;
   const owners = currentTerritoryOwners();
   const teamSelect = $('#territory-team');
-  const previousFocus = teamSelect.value;
-  const activeIds = [...new Set(Object.values(owners))];
-  const activeTeams = activeIds.map(id => territoryState.teamById.get(id)).filter(Boolean)
-    .sort((a, b) => a.school.localeCompare(b.school));
-  teamSelect.replaceChildren(el('option', { value: '', text: 'All teams holding land' }),
-    ...activeTeams.map(t => el('option', { value: String(t.team_id), text: t.school })));
-  teamSelect.value = activeIds.some(id => String(id) === previousFocus) ? previousFocus : '';
   const focus = $('#territory-team').value;
   const focusId = focus ? Number(focus) : null;
   const holders = new Set();
@@ -765,5 +858,149 @@ function selectSolarCounty(geoid) {
   entry.layer.bindPopup(buildCountyPopup(`${record.name}, ${record.state}`, `${signed} min from 12:00 · ${record.timezone}`)).openPopup();
 }
 
-window.GeoCore = { createMap, makeRow };
+// -------------------------------- County risk index (FEMA NRI) --------------------------------
+let nriMap, nriLayer;
+let nriReady = false;
+let nriPromise = null;
+const nriState = { geo: null, data: null, meta: null, polysByGeoid: new Map(), stateByCode: new Map() };
+const NRI_METRIC_LABELS = {
+  risk_score: 'Composite risk', wildfire: 'Wildfire', riverine_flood: 'Riverine flooding',
+  tornado: 'Tornado', hurricane: 'Hurricane',
+};
+
+function loadNri() {
+  if (!nriPromise) nriPromise = fetchJson('./public/data/nri_counties.json');
+  return nriPromise;
+}
+
+// Sequential yellow→red scale for a 0–100 relative score; null is handled by
+// the caller as no-data gray.
+function nriColor(score) {
+  const t = Math.max(0, Math.min(100, score)) / 100;
+  const light = 92 - t * 52;
+  const sat = 70 + t * 20;
+  const hue = 48 - t * 48;
+  return `hsl(${hue}, ${sat}%, ${light}%)`;
+}
+
+function initNri() {
+  nriMap = createMap($('#nri-map'), [39, -98], 4, { preferCanvas: true });
+  if (nriMap) {
+    nriLayer = L.featureGroup().addTo(nriMap);
+    nriMap.fitBounds(usBounds());
+  }
+  Promise.all([loadCountyGeo(), loadNri()])
+    .then(([geo, nri]) => {
+      nriState.geo = geo;
+      nriState.data = nri.data || {};
+      nriState.meta = nri.metadata || {};
+      buildNriPolygons();
+      populateNriControls();
+      $('#nri-metric').addEventListener('change', renderNri);
+      $('#nri-state').addEventListener('change', renderNri);
+      nriReady = true;
+      renderNri();
+    })
+    .catch(error => showDetailMessage('nri-detail', `Could not load risk or county data: ${error.message}. Open this site through a local web server.`));
+}
+
+function buildNriPolygons() {
+  if (!nriLayer) return;
+  nriLayer.clearLayers();
+  nriState.polysByGeoid.clear();
+  nriState.geo.features.forEach(feature => {
+    const geoid = feature.properties?.geoid;
+    if (!geoid) return;
+    const poly = L.geoJSON(feature, { style: { weight: 0.4, color: '#ffffff', fillColor: '#cfd8dc', fillOpacity: 0.85 } }).addTo(nriLayer);
+    poly.on('click', () => selectNriCounty(geoid));
+    nriState.polysByGeoid.set(geoid, { layer: poly, props: feature.properties });
+  });
+}
+
+function populateNriControls() {
+  nriState.stateByCode.clear();
+  for (const [fips, record] of Object.entries(nriState.data)) {
+    if (record.state) nriState.stateByCode.set(fips.slice(0, 2), record.state);
+  }
+  const states = [...new Set([...nriState.polysByGeoid.keys()].map(fips => nriState.data[fips]?.state))].filter(Boolean).sort();
+  const select = $('#nri-state');
+  select.replaceChildren(el('option', { value: '', text: 'All states' }), ...states.map(s => el('option', { value: s, text: s })));
+}
+
+function renderNri() {
+  if (!nriReady) return;
+  const metric = $('#nri-metric').value;
+  const stateFilter = $('#nri-state').value;
+  let scored = 0, noData = 0;
+  for (const [geoid, entry] of nriState.polysByGeoid) {
+    const record = nriState.data[geoid];
+    const inState = !stateFilter || nriState.stateByCode.get(geoid.slice(0, 2)) === stateFilter;
+    if (!inState) {
+      entry.layer.setStyle({ fillColor: '#eceff1', fillOpacity: 0.08, weight: 0.4 });
+      continue;
+    }
+    if (!record) {
+      entry.layer.setStyle({ fillColor: '#cfd8dc', fillOpacity: 0.5, weight: 0.4 });
+      noData++;
+      continue;
+    }
+    const value = record[metric];
+    if (value == null) {
+      entry.layer.setStyle({ fillColor: '#cfd8dc', fillOpacity: 0.5, weight: 0.4 });
+      noData++;
+    } else {
+      entry.layer.setStyle({ fillColor: nriColor(value), fillOpacity: 0.85, weight: 0.4 });
+      scored++;
+    }
+  }
+  $('#nri-count').textContent = scored.toLocaleString();
+  $('#nri-nodata').textContent = noData.toLocaleString();
+  const metricLabel = NRI_METRIC_LABELS[metric] || 'Risk';
+  $('#nri-map-label').textContent = stateFilter ? `${metricLabel} · ${stateFilter}` : `${metricLabel} · all states`;
+  const list = $('#nri-list');
+  if (list) {
+    const rows = Object.entries(nriState.data)
+      .filter(([geoid, r]) => nriState.polysByGeoid.has(geoid) && r[metric] != null && (!stateFilter || r.state === stateFilter))
+      .sort((a, b) => b[1][metric] - a[1][metric])
+      .slice(0, 30);
+    list.previousElementSibling.textContent = `Highest-scoring counties · ${metricLabel}`;
+    list.replaceChildren(...rows.map(([geoid, r]) => makeRow(`${r.county}, ${r.state}`, `${r[metric].toFixed(1)}`, () => {
+      selectNriCounty(geoid);
+      nriMap?.flyToBounds(nriState.polysByGeoid.get(geoid).layer.getBounds(), { maxZoom: 7 });
+    })));
+    if (!rows.length) list.textContent = 'No scored counties match this filter.';
+  }
+  const selected = $('#nri-detail').dataset.selected;
+  if (selected) selectNriCounty(selected);
+  else showDetailMessage('nri-detail', 'Click a county to see its risk scores.');
+}
+
+function selectNriCounty(geoid) {
+  const entry = nriState.polysByGeoid.get(geoid);
+  if (!entry) return;
+  const record = nriState.data[geoid];
+  const metric = $('#nri-metric').value;
+  const metricLabel = NRI_METRIC_LABELS[metric] || 'Risk';
+  const detail = $('#nri-detail');
+  detail.dataset.selected = geoid;
+  if (!record) {
+    detail.replaceChildren(el('div', { class: 'location-row' }, [
+      el('span', { text: entry.props.namelsad || entry.props.name || geoid }),
+      el('small', { text: 'No published risk score' }),
+    ]));
+    return;
+  }
+  const value = record[metric];
+  const scoreText = value == null ? 'No data' : `${value.toFixed(1)} / 100`;
+  detail.replaceChildren(el('div', { class: 'location-row' }, [
+    el('span', { text: `${record.county}, ${record.state}` }),
+    el('small', { text: `${metricLabel}: ${scoreText}` }),
+  ]));
+  const popupDetail = record.risk_score == null
+    ? `${metricLabel}: ${scoreText}`
+    : `${metricLabel}: ${scoreText} · overall rating ${record.risk_rating || 'n/a'}`;
+  entry.layer.bindPopup(buildCountyPopup(`${record.county}, ${record.state}`, popupDetail)).openPopup();
+}
+
+window.GeoCore = { createMap, makeRow, attachSearchableSelect, fetchJson, usBounds };
 show(location.hash.slice(1) || 'home');

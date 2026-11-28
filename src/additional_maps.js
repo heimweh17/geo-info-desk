@@ -21,36 +21,59 @@
   // ---------- Travel view ----------
   let travelMap = null;
   let travelLayer = null;
-  let travelData = null; // raw JSON
+  let travelData = [];     // teams array for the current season
+  let travelSearch = null; // searchable-select controller
+  const travelCache = new Map(); // year -> teams array
+
+  const loadTravelYear = (year) => {
+    if (travelCache.has(year)) return Promise.resolve(travelCache.get(year));
+    return fetchJson(`./public/data/football_travel_${year}.json`).then(data => {
+      const teams = data.teams || [];
+      travelCache.set(year, teams);
+      return teams;
+    });
+  };
+
+  const currentTravelTeams = () => [...travelData].sort((a, b) => a.team.localeCompare(b.team));
 
   const initTravel = () => {
     travelMap = window.GeoCore.createMap($('#travel-map'));
     if (!travelMap) return;
-    if (travelMap) travelLayer = L.featureGroup().addTo(travelMap);
-    // Load data and populate UI.
-    fetchJson('./public/data/football_travel_2025.json')
-      .then(data => {
-        travelData = data.teams || [];
-        const select = $('#travel-team');
-        select.replaceChildren();
-        travelData.forEach(t => {
-          const opt = document.createElement('option');
-          opt.value = t.team;
-          opt.textContent = t.team;
-          select.append(opt);
+    travelLayer = L.featureGroup().addTo(travelMap);
+    const yearSelect = $('#travel-year');
+    const teamSelect = $('#travel-team');
+    yearSelect.value = '2025';
+    // Attach the searchable select once; it reads the live season list through
+    // the getter, so a new season just needs a refresh.
+    travelSearch = window.GeoCore.attachSearchableSelect($('#travel-search'), teamSelect, {
+      options: currentTravelTeams,
+      labelOf: t => t.team,
+      valueOf: t => t.team,
+      emptyEl: $('#travel-team-empty'),
+    });
+    teamSelect.addEventListener('change', () => renderTravel(teamSelect.value));
+
+    const loadSeason = (year, preferredTeam) => {
+      $('#travel-eyebrow').textContent = `College football · ${year}`;
+      return loadTravelYear(year)
+        .then(teams => {
+          travelData = teams;
+          $('#travel-search').value = '';
+          travelSearch.refresh();
+          const list = currentTravelTeams();
+          // Remember the chosen school when it still has away games this season,
+          // otherwise fall back to Florida, then the first team.
+          const want = (preferredTeam && list.some(t => t.team === preferredTeam)) ? preferredTeam
+            : (list.some(t => t.team === 'Florida') ? 'Florida' : (list[0] && list[0].team));
+          if (want) { teamSelect.value = want; renderTravel(want); }
+        })
+        .catch(err => {
+          $('#travel-team-name').textContent = 'Data could not load';
+          $('#travel-routes').textContent = `Could not load travel data: ${err.message}`;
         });
-        select.addEventListener('change', () => renderTravel(select.value));
-        // Start with a familiar team while keeping every FBS team selectable.
-        if (travelData.length) {
-          const initial = travelData.find(t => t.team === 'Florida') || travelData[0];
-          select.value = initial.team;
-          renderTravel(initial.team);
-        }
-      })
-      .catch(err => {
-        $('#travel-team-name').textContent = 'Data could not load';
-        $('#travel-routes').textContent = `Could not load travel data: ${err.message}`;
-      });
+    };
+    yearSelect.addEventListener('change', () => loadSeason(yearSelect.value, teamSelect.value));
+    loadSeason('2025', 'Florida');
   };
 
   const renderTravel = (teamName) => {
@@ -98,7 +121,7 @@
       dMarker.bindPopup(popup);
       markers.push(dMarker);
       // Straight line (connector).
-      L.polyline([[origin.lat, origin.lon], [dest.lat, dest.lon]], {
+      if (origin) L.polyline([[origin.lat, origin.lon], [dest.lat, dest.lon]], {
         color: '#3474ae',
         weight: 2,
         opacity: 0.6,
@@ -111,6 +134,7 @@
         dMarker.openPopup();
       }));
     });
+    if (!(team.routes || []).length) list.textContent = 'No qualifying away games this season.';
     // Fit map to all markers.
     if (travelMap && markers.length) {
       const group = L.featureGroup(markers);
@@ -302,6 +326,79 @@
     if (!filtered.length) list.textContent = 'No grid cells match these filters.';
   };
 
+  // ---------- Roads view ----------
+  let roadsMap = null;
+  let roadsLayer = null;
+  let roadsData = null;   // features array
+  let roadsMeta = null;
+  let roadsRenderTimer = null;
+
+  const initRoads = () => {
+    roadsMap = window.GeoCore.createMap($('#roads-map'), [39, -98], 4, { preferCanvas: true });
+    if (!roadsMap) return;
+    roadsLayer = L.featureGroup().addTo(roadsMap);
+    roadsMap.fitBounds(window.GeoCore.usBounds());
+    fetchJson('./public/data/primary_roads_2025.json')
+      .then(data => {
+        roadsData = data.features || [];
+        roadsMeta = data.metadata || {};
+        $('#roads-type').addEventListener('change', renderRoads);
+        // Debounce the text search so each keystroke does not redraw thousands
+        // of polylines on the canvas.
+        $('#roads-search').addEventListener('input', () => {
+          clearTimeout(roadsRenderTimer);
+          roadsRenderTimer = setTimeout(renderRoads, 180);
+        });
+        renderRoads();
+      })
+      .catch(err => {
+        $('#roads-list').textContent = `Could not load road data: ${err.message}`;
+      });
+  };
+
+  const renderRoads = () => {
+    if (!roadsData) return;
+    const type = $('#roads-type').value;
+    // TIGER names contain spacing such as "I- 95". Match common input "I-95"
+    // and "I 95" to the same route without altering the published source name.
+    const normaliseRoute = name => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const query = normaliseRoute($('#roads-search').value);
+    const filtered = roadsData.filter(f =>
+      (type === '' || f.type === type) &&
+      (query === '' || normaliseRoute(f.name).includes(query)));
+    // Metrics.
+    $('#roads-segments').textContent = filtered.length.toLocaleString();
+    const miles = filtered.reduce((a, f) => a + (Number(f.miles) || 0), 0);
+    $('#roads-miles').textContent = Math.round(miles).toLocaleString();
+    $('#roads-map-label').textContent = `${filtered.length.toLocaleString()} segments`;
+
+    // Draw every matching segment so the map and the displayed count have the
+    // same coverage. Canvas handles the static, simplified route geometry.
+    roadsLayer?.clearLayers();
+    const byLength = [...filtered].sort((a, b) => (b.miles || 0) - (a.miles || 0));
+    byLength.forEach(f => {
+      const color = f.type === 'I' ? '#1a44d6' : '#c8603f';
+      (f.paths || []).forEach(path => {
+        if (!path || path.length < 2) return;
+        const line = L.polyline(path, { color, weight: 1.4, opacity: 0.75 }).addTo(roadsLayer);
+        line.on('click', () => line.bindPopup(`${f.name || 'Unnamed route'} · ${f.type === 'I' ? 'Interstate' : 'US route'} · ${f.miles} mi (approx.)`).openPopup());
+      });
+    });
+
+    // List: longest matching segments only, no giant DOM.
+    const list = $('#roads-list');
+    list.replaceChildren();
+    byLength.slice(0, 80).forEach(f => {
+      const first = f.paths && f.paths[0] && f.paths[0][0];
+      const main = `${f.name || 'Unnamed route'}`;
+      const detail = `${f.type === 'I' ? 'I' : 'US'} · ${Number(f.miles).toLocaleString()} mi`;
+      list.append(window.GeoCore.makeRow(main, detail, () => {
+        if (roadsMap && first) roadsMap.flyTo(first, 8);
+      }));
+    });
+    if (!filtered.length) list.textContent = 'No route segments match these filters.';
+  };
+
   // Public API
   window.GeoAdditionalMaps = {
     show(view) {
@@ -316,9 +413,12 @@
       } else if (view === 'wind') {
         if (!windMap) initWind();
         setTimeout(() => windMap?.invalidateSize(), 0);
+      } else if (view === 'roads') {
+        if (!roadsMap) initRoads();
+        setTimeout(() => roadsMap?.invalidateSize(), 0);
       }
     },
   };
   const initialView = location.hash.slice(1);
-  if (['travel', 'tornado', 'wind'].includes(initialView)) window.GeoAdditionalMaps.show(initialView);
+  if (['travel', 'tornado', 'wind', 'roads'].includes(initialView)) window.GeoAdditionalMaps.show(initialView);
 })();
