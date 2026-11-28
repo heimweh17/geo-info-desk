@@ -1,32 +1,18 @@
 #!/usr/bin/env python3
-"""Build a 2025 FBS away-game travel dataset from official 2025 sources.
+"""Build FBS away-game travel datasets for specified seasons.
 
-Reuses the sportsdataverse cfbfastR 2025 teams and schedules parquet URLs from
-``scripts/build_territory.py``. Produces:
+Generates JSON files like ``public/data/football_travel_2022.json`` containing
+per‑team travel routes based on sportsdataverse cfbfastR team and schedule
+Parquet files. The underlying methodology and exclusion logic are identical to
+the original 2025‑only script; this version merely parameterises the season.
 
-  public/data/football_travel_2025.json
+Usage::
 
-Model
------
-For every completed 2025 regular-season game between two FBS teams that both
-have usable home-venue coordinates, the away team is modeled as traveling from
-its own home venue to the opponent's home venue and back. One-way great-circle
-distance (miles, haversine) is recorded per route; each team's season round-trip
-total is the sum of ``2 * one_way`` over its away games.
+    python scripts/build_travel.py --season 2023
+    python scripts/build_travel.py --all
 
-Caveats (documented in the output under ``methodology`` / ``exclusions``)
-------------------------------------------------------------------------
-* Routes use the scheduled home team's venue coordinates only when the game's
-  venue ID matches that home venue ID. Neutral-site and unmatched-venue games
-  are excluded. The source does not carry per-game venue coordinates.
-* Distances are straight-line great-circle miles between venue coordinates, not
-  actual itinerary/flight mileage.
-* Only FBS-vs-FBS games are included; games involving a non-FBS opponent or a
-  team without usable coordinates are excluded and counted.
-
-Dependencies: pyarrow. Everything else is standard library. This script writes
-only the one runtime output above; run it from the repo root. It performs no
-shell commands and only downloads the two fixed parquet URLs.
+The ``--season`` argument generates a single season file; ``--all`` produces
+files for 2022‑2025.
 """
 
 from __future__ import annotations
@@ -36,36 +22,33 @@ import json
 import math
 import os
 import sys
+import argparse
 import urllib.request
 
 import pyarrow.parquet as pq
 
 # ---------------------------------------------------------------------------
-# Sources (identical to scripts/build_territory.py)
+# Constants
 # ---------------------------------------------------------------------------
-TEAMS_PARQUET = (
-    "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-cfb-data/main/"
-    "cfb/cfb_teams/parquet/cfb_teams_2025.parquet"
-)
-SCHEDULES_PARQUET = (
-    "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-cfb-data/main/"
-    "cfb/cfb_schedules/parquet/cfb_schedules_2025.parquet"
-)
-
-OUT_TRAVEL = os.path.join("public", "data", "football_travel_2025.json")
-
-# Mean Earth radius in miles (great-circle distance).
 EARTH_RADIUS_MI = 3958.7613
-
+BASE_TEAMS_URL = (
+    "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-cfb-data/main/"
+    "cfb/cfb_teams/parquet/cfb_teams_{season}.parquet"
+)
+BASE_SCHEDULES_URL = (
+    "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-cfb-data/main/"
+    "cfb/cfb_schedules/parquet/cfb_schedules_{season}.parquet"
+)
 
 # ---------------------------------------------------------------------------
-# Download / parquet helpers
+# Helper functions (unchanged from original script)
 # ---------------------------------------------------------------------------
+
 def fetch_bytes(url: str) -> bytes:
     """Download a URL and return its bytes."""
     print(f"  downloading {url}", file=sys.stderr)
     req = urllib.request.Request(url, headers={"User-Agent": "build_travel/1.0"})
-    with urllib.request.urlopen(req) as resp:  # noqa: S310 (fixed official hosts)
+    with urllib.request.urlopen(req) as resp:  # noqa: S310 (official host)
         return resp.read()
 
 
@@ -77,7 +60,7 @@ def read_parquet_rows(url: str) -> list:
 
 
 def pick_field(available, *candidates):
-    """Return the first candidate present in `available` (case-insensitive)."""
+    """Return the first candidate present in `available` (case‑insensitive)."""
     lower = {a.lower(): a for a in available}
     for c in candidates:
         if c.lower() in lower:
@@ -110,23 +93,26 @@ def as_coord(v) -> float | None:
         f = float(v)
     except (TypeError, ValueError):
         return None
-    if not math.isfinite(f):
-        return None
-    # 0/0 is the sentinel for "no venue" in these feeds; treat as missing.
-    if f == 0.0:
+    if not math.isfinite(f) or f == 0.0:
         return None
     return f
 
 
-# ---------------------------------------------------------------------------
-# Loaders
-# ---------------------------------------------------------------------------
-def load_teams():
-    """Return {team_id: {"name", "conference", "is_fbs", "lat", "lon"}}.
+def haversine_miles(lat1, lon1, lat2, lon2) -> float:
+    r1, r2 = math.radians(lat1), math.radians(lat2)
+    dlat = math.radians(lat2 - lat1)
+    dlon = math.radians(lon2 - lon1)
+    a = math.sin(dlat / 2) ** 2 + math.cos(r1) * math.cos(r2) * math.sin(dlon / 2) ** 2
+    return 2 * EARTH_RADIUS_MI * math.asin(math.sqrt(a))
 
-    lat/lon are None when the team has no usable home-venue coordinates.
-    """
-    rows = read_parquet_rows(TEAMS_PARQUET)
+# ---------------------------------------------------------------------------
+# Data loaders (unchanged but use season‑specific URLs)
+# ---------------------------------------------------------------------------
+
+def load_teams(season: int):
+    """Return a mapping ``team_id -> team info`` for the given season."""
+    url = BASE_TEAMS_URL.format(season=season)
+    rows = read_parquet_rows(url)
     if not rows:
         raise RuntimeError("teams parquet is empty")
     cols = list(rows[0].keys())
@@ -139,7 +125,10 @@ def load_teams():
     f_lon = pick_field(cols, "longitude", "lon", "lng")
     f_venue = pick_field(cols, "venue_id")
     missing = [n for n, v in {
-        "team_id": f_id, "school": f_school, "latitude": f_lat, "longitude": f_lon,
+        "team_id": f_id,
+        "school": f_school,
+        "latitude": f_lat,
+        "longitude": f_lon,
     }.items() if v is None]
     if missing:
         raise RuntimeError(f"teams parquet missing fields {missing}; have {cols}")
@@ -174,16 +163,13 @@ def load_teams():
             "lon": lon,
             "venue_id": r.get(f_venue) if f_venue else None,
         }
-    return teams
+    return teams, url
 
 
-def load_games():
-    """Return completed 2025 regular-season games with parsed fields.
-
-    Each game dict: home_id, away_id, home_points, away_points (float or None),
-    week, start_date, neutral_site (bool or None), game_id.
-    """
-    rows = read_parquet_rows(SCHEDULES_PARQUET)
+def load_games(season: int):
+    """Return completed regular‑season games and source URL for the season."""
+    url = BASE_SCHEDULES_URL.format(season=season)
+    rows = read_parquet_rows(url)
     if not rows:
         raise RuntimeError("schedules parquet is empty")
     cols = list(rows[0].keys())
@@ -199,32 +185,27 @@ def load_games():
     f_start = pick_field(cols, "start_date", "start_time", "game_date")
     f_neutral = pick_field(cols, "neutral_site", "neutral")
     f_venue = pick_field(cols, "venue_id")
-    missing = [n for n, v in {
-        "home_id": f_home, "away_id": f_away, "week": f_week,
-    }.items() if v is None]
+
+    missing = [n for n, v in {"home_id": f_home, "away_id": f_away, "week": f_week}.items() if v is None]
     if missing:
         raise RuntimeError(f"schedule parquet missing fields {missing}; have {cols}")
 
     games = []
-    excluded_not_regular = 0
-    excluded_not_completed = 0
+    excl_not_regular = 0
+    excl_not_completed = 0
     for r in rows:
         # Regular season only.
         if f_stype is not None:
             st = r.get(f_stype)
-            if st is not None and str(st).strip().lower() not in (
-                "regular", "regular season"
-            ):
-                excluded_not_regular += 1
+            if st is not None and str(st).strip().lower() not in ("regular", "regular season"):
+                excl_not_regular += 1
                 continue
         # Completed only.
         if f_done is not None:
             v = r.get(f_done)
-            done = v if isinstance(v, bool) else str(v).strip().lower() in (
-                "true", "1", "completed", "final"
-            )
+            done = v if isinstance(v, bool) else str(v).strip().lower() in ("true", "1", "completed", "final")
             if not done:
-                excluded_not_completed += 1
+                excl_not_completed += 1
                 continue
 
         home = r.get(f_home)
@@ -253,36 +234,22 @@ def load_games():
             "venue_id": r.get(f_venue) if f_venue else None,
         })
 
-    return games, {
-        "not_regular_season": excluded_not_regular,
-        "not_completed": excluded_not_completed,
-    }
-
+    return games, {"not_regular_season": excl_not_regular, "not_completed": excl_not_completed}, url
 
 # ---------------------------------------------------------------------------
-# Geometry
+# Core builder for a single season
 # ---------------------------------------------------------------------------
-def haversine_miles(lat1, lon1, lat2, lon2) -> float:
-    r1, r2 = math.radians(lat1), math.radians(lat2)
-    dlat = math.radians(lat2 - lat1)
-    dlon = math.radians(lon2 - lon1)
-    a = math.sin(dlat / 2) ** 2 + math.cos(r1) * math.cos(r2) * math.sin(dlon / 2) ** 2
-    return 2 * EARTH_RADIUS_MI * math.asin(math.sqrt(a))
 
+def build_season(season: int):
+    out_path = os.path.join("public", "data", f"football_travel_{season}.json")
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
 
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
-def main():
-    os.makedirs(os.path.dirname(OUT_TRAVEL), exist_ok=True)
+    print(f"Loading teams for {season}...", file=sys.stderr)
+    teams, teams_url = load_teams(season)
 
-    print("Loading teams...", file=sys.stderr)
-    teams = load_teams()
+    print(f"Loading schedule for {season}...", file=sys.stderr)
+    games, sched_excl, sched_url = load_games(season)
 
-    print("Loading schedule...", file=sys.stderr)
-    games, sched_excl = load_games()
-
-    # Exclusion counters.
     excl = {
         "not_regular_season": sched_excl["not_regular_season"],
         "not_completed": sched_excl["not_completed"],
@@ -292,7 +259,6 @@ def main():
         "different_or_unknown_venue": 0,
     }
 
-    # Accumulate per-team away routes keyed by away_id.
     routes_by_team: dict[int, list] = {}
 
     for g in games:
@@ -303,34 +269,20 @@ def main():
         if home is None or away is None:
             excl["non_fbs_opponent"] += 1
             continue
-
-        # Neutral-site / unconfirmed-venue games are excluded. The feed does not
-        # carry a reliable actual per-game venue coordinate, so a neutral game
-        # cannot be routed to the scheduled home venue without fabricating it.
         if g["neutral_site"] is True:
             excl["neutral_site"] += 1
             continue
-
-        # A nominal home team can host at a different stadium. Require the
-        # scheduled game venue to match that team's listed home venue.
         if not g["venue_id"] or not home["venue_id"] or str(g["venue_id"]) != str(home["venue_id"]):
             excl["different_or_unknown_venue"] += 1
             continue
-
-        # FBS-vs-FBS only.
         if not (home["is_fbs"] and away["is_fbs"]):
             excl["non_fbs_opponent"] += 1
             continue
-
-        # Both venues need usable coordinates.
         if home["lat"] is None or away["lat"] is None:
             excl["missing_coordinates"] += 1
             continue
+        one_way = round(haversine_miles(away["lat"], away["lon"], home["lat"], home["lon"]), 1)
 
-        one_way = haversine_miles(away["lat"], away["lon"], home["lat"], home["lon"])
-        one_way = round(one_way, 1)
-
-        # Result from the away team's perspective, only when both scores exist.
         result = None
         hp, ap = g["home_points"], g["away_points"]
         if hp is not None and ap is not None:
@@ -352,25 +304,19 @@ def main():
             "opponent_conference": home["conference"],
             "week": g["week"],
             "start_date": g["start_date"],
-            "destination": {
-                "lat": round(home["lat"], 5),
-                "lon": round(home["lon"], 5),
-            },
+            "destination": {"lat": round(home["lat"], 5), "lon": round(home["lon"], 5)},
             "one_way_miles": one_way,
             "round_trip_miles": round(one_way * 2, 1),
         }
         if result is not None:
             route["result"] = result
-
         routes_by_team.setdefault(away_id, []).append(route)
 
-    # Build deterministic, sorted team records.
     team_records = []
     total_route_count = 0
     for away_id in sorted(routes_by_team):
         t = teams[away_id]
         routes = routes_by_team[away_id]
-        # Sort routes by (week, opponent, opponent_id) for determinism.
         routes.sort(key=lambda r: (r["week"], r["opponent"], r["opponent_id"]))
         total_route_count += len(routes)
         season_round_trip = round(sum(r["round_trip_miles"] for r in routes), 1)
@@ -379,26 +325,21 @@ def main():
             "team_id": away_id,
             "team": t["name"],
             "conference": t["conference"],
-            "origin": {
-                "lat": round(t["lat"], 5),
-                "lon": round(t["lon"], 5),
-            },
+            "origin": {"lat": round(t["lat"], 5), "lon": round(t["lon"], 5)},
             "away_games": len(routes),
             "season_one_way_miles": season_one_way,
             "season_round_trip_miles": season_round_trip,
             "routes": routes,
         })
 
-    # Sort teams by name, then id, for stable output regardless of id order.
     team_records.sort(key=lambda rec: (rec["team"], rec["team_id"]))
-
     any_neutral_flag = any(g["neutral_field_present"] for g in games)
 
     output = {
-        "season": 2025,
+        "season": season,
         "sources": {
-            "teams_parquet": TEAMS_PARQUET,
-            "schedules_parquet": SCHEDULES_PARQUET,
+            "teams_parquet": teams_url,
+            "schedules_parquet": sched_url,
         },
         "methodology": {
             "distance": (
@@ -412,22 +353,17 @@ def main():
                 "home venue to the opponent's home venue (one_way_miles doubled)."
             ),
             "scope": (
-                "Completed 2025 regular-season games between two FBS teams that "
+                f"Completed {season} regular-season games between two FBS teams that "
                 "both have usable venue coordinates."
             ),
             "caveats": [
-                "Distances are straight-line great-circle miles, not actual "
-                "flight or itinerary mileage.",
-                "The schedule venue ID must match the scheduled home team's "
-                "listed venue ID. The source has no per-game venue coordinate; "
-                "neutral-site and unmatched-venue games are excluded.",
+                "Distances are straight-line great-circle miles, not actual flight or itinerary mileage.",
+                "The schedule venue ID must match the scheduled home team's listed venue ID. "
+                "The source has no per-game venue coordinate; neutral-site and unmatched-venue games are excluded.",
                 (
-                    "A neutral_site flag was present in the schedule data and "
-                    "honored for exclusion."
+                    "A neutral_site flag was present in the schedule data and honored for exclusion."
                     if any_neutral_flag else
-                    "No neutral_site flag was present in the schedule data; "
-                    "games were assumed to be at the home venue and neutral-site "
-                    "games could not be programmatically excluded."
+                    "No neutral_site flag was present in the schedule data; games were assumed to be at the home venue and neutral-site games could not be programmatically excluded."
                 ),
             ],
         },
@@ -437,18 +373,29 @@ def main():
         "teams": team_records,
     }
 
-    with open(OUT_TRAVEL, "w", encoding="utf-8") as fh:
-        json.dump(output, fh, ensure_ascii=False, sort_keys=True,
-                  separators=(",", ":"))
+    with open(out_path, "w", encoding="utf-8") as fh:
+        json.dump(output, fh, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         fh.write("\n")
 
     print(
-        f"wrote {OUT_TRAVEL} "
-        f"({len(team_records)} teams, {total_route_count} routes; "
-        f"excluded {excl})",
+        f"wrote {out_path} ({len(team_records)} teams, {total_route_count} routes; excluded {excl})",
         file=sys.stderr,
     )
 
+# ---------------------------------------------------------------------------
+# CLI handling
+# ---------------------------------------------------------------------------
+
+def main():
+    parser = argparse.ArgumentParser(description="Generate football travel JSON files.")
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--season", type=int, choices=[2022, 2023, 2024, 2025], help="Single season to generate.")
+    group.add_argument("--all", action="store_true", help="Generate all seasons 2022‑2025.")
+    args = parser.parse_args()
+
+    seasons = [args.season] if args.season else [2022, 2023, 2024, 2025]
+    for s in seasons:
+        build_season(s)
 
 if __name__ == "__main__":
     main()
