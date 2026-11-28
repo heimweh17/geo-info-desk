@@ -88,7 +88,7 @@ function show(view) {
 }
 
 document.querySelectorAll('[data-view], [data-open]').forEach(button => button.addEventListener('click', () => show(button.dataset.view || button.dataset.open)));
-// The left rail is the single map chooser; the filter narrows that rail only.
+// Both the left rail and the home cards open maps; the filter narrows the rail only.
 $('#map-search')?.addEventListener('input', event => {
   const query = event.target.value.trim().toLowerCase();
   const items = [...document.querySelectorAll('#topic-nav .nav-item')];
@@ -107,16 +107,20 @@ $('#menu-button').addEventListener('click', () => {
 });
 window.addEventListener('hashchange', () => show(location.hash.slice(1)));
 
-// Re-measure the active map when the viewport changes so the center fill stays exact.
+// Re-measure the active map when the viewport changes so the center fill stays
+// exact. orientationchange on phones can fire before the new size settles, so
+// we re-measure on both events through the same debounced path.
 let resizeTimer;
-window.addEventListener('resize', () => {
+function remeasureMaps() {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     for (const map of liveMaps) {
       if (map._container && map._container.offsetParent !== null) map.invalidateSize();
     }
   }, 150);
-});
+}
+window.addEventListener('resize', remeasureMaps);
+window.addEventListener('orientationchange', remeasureMaps);
 
 function makeRow(main, detail, onClick) {
   const row = document.createElement('button');

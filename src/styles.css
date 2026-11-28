@@ -82,40 +82,31 @@ body.on-data-view{overflow:hidden}
 .view.active{display:flex}
 
 /* ----------------------------------------------------------- Home view -- */
-/* Home is the only scrolling page: a useful overview, no second map chooser,
-   no live map. The left rail stays the one way to open a map. */
+/* Home is the only scrolling page: a concise overview plus a grid of
+   clickable map cards. No live map loads here. The rail and these cards are
+   both ways to open a map. */
 #home-view{overflow:hidden}
 #home-view.active{display:block;overflow:hidden}
-.home-scroll{height:100%;overflow:auto;padding:30px 32px 40px;max-width:1100px}
-.home-hero{margin-bottom:26px}
+.home-scroll{height:100%;overflow:auto;padding:30px 32px 40px;max-width:1120px}
+.home-hero{margin-bottom:24px}
 .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink)}
 .home-hero h1{font-size:30px;line-height:1.1;letter-spacing:-.03em;font-weight:700;margin:10px 0 12px;max-width:16ch}
 .home-lede{font-size:14px;line-height:1.55;color:var(--muted);max-width:62ch;margin:0}
 
-.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
-.home-panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px 22px}
-.home-panel h2{font-size:15px;letter-spacing:-.01em;margin:0 0 14px}
-
-.home-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:13px}
-.home-steps li{display:flex;align-items:flex-start;gap:12px;font-size:13px;line-height:1.5;color:var(--ink-2)}
-.step-n{flex:none;width:22px;height:22px;border-radius:5px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-ink);font-family:var(--mono);font-size:11px;font-weight:700}
-
-/* External Geography Dashboard: clearly a map/tool, clearly external. */
-.home-external{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border-color:#c4cdf7;background:linear-gradient(180deg,#f3f6ff,#fff);transition:border-color .14s,box-shadow .14s,transform .14s}
-.home-external:hover{border-color:var(--accent);box-shadow:0 6px 22px #1a44d618;transform:translateY(-1px)}
-.ext-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.ext-tag{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);border:1px solid #c4cdf7;background:var(--accent-soft);border-radius:4px;padding:3px 7px}
-.ext-arrow{font-size:18px;color:var(--accent);line-height:1}
-.home-external p{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 14px;flex:1}
-.ext-url{font-family:var(--mono);font-size:11px;color:var(--accent-ink)}
-.ext-url::before{content:"↗ ";color:var(--accent)}
-
-.home-catalog-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
-.home-catalog-head h2{margin:0}
-.catalog-count{font-family:var(--mono);font-size:11px;color:var(--muted)}
-.home-legend-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.home-legend-list li{display:flex;align-items:baseline;gap:12px;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
-.legend-type{flex:none;width:46px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--accent-ink);border:1px solid var(--line);border-radius:3px;padding:3px 0;text-align:center;background:var(--panel-soft)}
+/* Map cards: each opens a map on click (internal via data-view, external in a
+   new tab). Kept to one grid so there is no second override layer. */
+.home-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.map-card{display:grid;grid-template-columns:28px 1fr auto;align-items:start;gap:13px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px;color:var(--ink);text-decoration:none;transition:border-color .14s,box-shadow .14s,transform .14s}
+.map-card:hover{border-color:var(--accent);box-shadow:0 6px 22px #1a44d614;transform:translateY(-1px)}
+.card-idx{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--accent);line-height:1.5}
+.card-body{display:flex;flex-direction:column;gap:5px;min-width:0}
+.card-name{font-size:14px;font-weight:650;letter-spacing:-.01em;line-height:1.25}
+.card-line{font-size:12px;line-height:1.45;color:var(--muted)}
+.card-tag{align-self:start;font-family:var(--mono);font-size:8.5px;letter-spacing:.09em;color:var(--faint);border:1px solid var(--line);border-radius:3px;padding:3px 6px;background:var(--panel-soft);white-space:nowrap}
+.map-card-external{border-color:#c4cdf7;background:linear-gradient(180deg,#f3f6ff,#fff)}
+.map-card-external:hover{border-color:var(--accent)}
+.map-card-external .card-tag.ext{color:var(--accent-ink);border-color:#c4cdf7;background:var(--accent-soft)}
+.map-card-external .card-idx{font-size:15px}
 
 /* ------------------------------------------------------- Data workspace -- */
 /* Reference behavior (thegeodashboard): map fills CENTER, info/filters RIGHT,
@@ -138,7 +129,7 @@ body.on-data-view{overflow:hidden}
 .view-intro p{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 10px}
 .source-link{white-space:nowrap}
 
-.control-panel{padding:16px 18px;display:flex;flex-direction:column;min-height:0}
+.control-panel{padding:16px 18px;display:flex;flex-direction:column}
 .control-panel label{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:650;color:var(--ink-2);margin-bottom:6px}
 .control-panel select,.control-panel input[type=search]{width:100%;height:34px;background:var(--surface);border:1px solid var(--line-strong);border-radius:4px;padding:0 9px;color:var(--ink);font-size:12px;margin-bottom:13px;outline:0}
 .control-panel select:focus,.control-panel input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
@@ -154,7 +145,10 @@ body.on-data-view{overflow:hidden}
 .metric-row strong{color:var(--accent-ink);font-size:21px;line-height:1.05;letter-spacing:-.025em;font-family:var(--mono);font-weight:650}
 .metric-row span{font-size:10px;color:var(--muted);line-height:1.3}
 
-.location-list{overflow:auto;min-height:60px;flex:1;margin-top:8px}
+/* The info panel is the single vertical scroll surface. The data list grows to
+   its content and scrolls with the panel, so notes and methods below it are
+   always reachable and the list is never squeezed into a tiny nested box. */
+.location-list{min-height:60px;margin-top:8px}
 .location-row{width:100%;border:0;border-bottom:1px solid var(--line-soft);background:transparent;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:8px 2px;text-align:left;color:var(--ink-2);font-size:11.5px}
 .location-row:hover{background:var(--accent-soft);color:var(--accent-ink)}
 .location-row small{color:var(--muted);font-size:10px;text-align:right;font-family:var(--mono)}
@@ -178,24 +172,36 @@ body.on-data-view{overflow:hidden}
   .data-view.active{grid-template-columns:minmax(0,1fr) 308px}
 }
 
-/* Narrow fallback: stack the rail off-canvas, let data pages scroll normally. */
+/* Narrow screens: the rail becomes an off-canvas drawer, the page scrolls
+   normally top to bottom, each data view stacks map over info with no
+   horizontal overflow. The map keeps a useful visible height. */
 @media(max-width:860px){
   body.on-data-view{overflow:auto}
-  .app-shell{display:block;height:auto}
+  .app-shell{display:block;height:auto;min-height:100vh}
   .main-area{height:auto;min-height:100vh;overflow:visible}
-  .sidebar{position:fixed;left:0;top:0;bottom:0;width:260px;height:100vh;transform:translateX(-100%);transition:transform .2s;box-shadow:8px 0 30px #14203022}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:min(84vw,280px);height:100vh;z-index:1000;transform:translateX(-100%);transition:transform .2s;box-shadow:8px 0 30px #14203022}
   .sidebar.open{transform:translateX(0)}
   .menu-button{display:inline-block;border:0;background:none;font-size:18px;color:var(--ink);margin-right:10px}
-  .topbar{justify-content:flex-start}
+  .topbar{position:sticky;top:0;z-index:1001;justify-content:flex-start}
   .github-link{margin-left:auto}
-  .home-scroll{height:auto;padding:20px 16px 32px}
+  .home-scroll{height:auto;overflow:visible;padding:20px 16px 32px;max-width:none}
   .home-hero h1{font-size:24px}
-  .home-grid{grid-template-columns:1fr}
+  .home-cards{grid-template-columns:1fr}
+  #home-view,#home-view.active{overflow:visible;height:auto}
+
   .view{min-height:0}
   .view.active{display:block}
   .data-view.active{display:block;height:auto}
-  .map-panel{height:62vh;min-height:360px;border-right:0;border-bottom:1px solid var(--line-strong)}
-  .info-panel{overflow:visible}
-  .location-list{max-height:260px;flex:none}
+  .map-panel{height:60vh;min-height:320px;border-right:0;border-bottom:1px solid var(--line-strong)}
+  /* Info panel is no longer its own scroll box on mobile; it flows into the
+     page so every control, the list, notes and methods are reachable. */
+  .info-panel{overflow:visible;min-height:0}
+  .location-list{min-height:0}
+}
+
+/* Very narrow phones: keep metrics and cards from forcing horizontal scroll. */
+@media(max-width:480px){
+  .metric-row>div{min-width:72px}
+  .view-intro{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
