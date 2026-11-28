@@ -23,7 +23,7 @@ const titles = {
   home: 'Atlas overview', places: 'Repeated place names', quakes: 'Recent earthquakes', football: 'College football player hometowns',
   nearest: 'Nearest FBS / P4 program', territory: 'Football territory map', solar: 'Solar noon offset',
   travel: 'College football travel', tornado: 'Tornado reports', wind: 'Wind turbine grid',
-  nri: 'County risk index', roads: 'Primary road network',
+  nri: 'County risk index', roads: 'Interstate coverage',
 };
 const tiles = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 let placesMap, quakesMap, placeLayer, quakeLayer, placeData = [], quakeData = [];
@@ -410,6 +410,37 @@ function renderFootball() {
     }
     stadium?.bringToFront();
   }
+
+  const meanFor = candidate => {
+    const locations = [
+      ...candidate.locations.filter(item => item.country === 'USA'),
+      ...(includeInternational ? (candidate.international_locations || []) : []),
+    ];
+    const count = locations.reduce((sum, item) => sum + item.players, 0);
+    if (!count) return null;
+    const total = locations.reduce((sum, item) => sum + item.players * distanceMiles(candidate.lat, candidate.lon, item.lat, item.lon), 0);
+    return total / count;
+  };
+  const ranked = footballData.map(candidate => ({ school: candidate.school, mean: meanFor(candidate) }))
+    .filter(item => item.mean !== null)
+    .sort((a, b) => b.mean - a.mean);
+  const rank = ranked.findIndex(item => item.school === team.school);
+  $('#team-rank').textContent = rank >= 0 ? `${rank + 1} / ${ranked.length}` : '—';
+  const ranking = $('#team-ranking');
+  ranking.replaceChildren();
+  const visible = ranked.slice(0, 10);
+  if (rank >= 10) visible.push(ranked[rank]);
+  visible.forEach((item, index) => {
+    const place = index < 10 ? index + 1 : rank + 1;
+    const row = makeRow(`${place}. ${item.school}`, `${Math.round(item.mean).toLocaleString()} mi`, () => {
+      $('#team-search').value = '';
+      $('#team-search').dispatchEvent(new Event('input', { bubbles: true }));
+      $('#team-select').value = item.school;
+      renderFootball();
+    });
+    if (item.school === team.school) row.classList.add('rank-selected');
+    ranking.append(row);
+  });
 }
 
 // ===========================================================================

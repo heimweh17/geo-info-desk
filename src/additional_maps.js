@@ -23,14 +23,14 @@
   let travelLayer = null;
   let travelData = [];     // teams array for the current season
   let travelSearch = null; // searchable-select controller
-  const travelCache = new Map(); // year -> teams array
+  const travelCache = new Map(); // year -> complete dataset
+  let travelLoadId = 0;
 
   const loadTravelYear = (year) => {
     if (travelCache.has(year)) return Promise.resolve(travelCache.get(year));
     return fetchJson(`./public/data/football_travel_${year}.json`).then(data => {
-      const teams = data.teams || [];
-      travelCache.set(year, teams);
-      return teams;
+      travelCache.set(year, data);
+      return data;
     });
   };
 
@@ -42,7 +42,7 @@
     travelLayer = L.featureGroup().addTo(travelMap);
     const yearSelect = $('#travel-year');
     const teamSelect = $('#travel-team');
-    yearSelect.value = '2025';
+    yearSelect.value = '2026';
     // Attach the searchable select once; it reads the live season list through
     // the getter, so a new season just needs a refresh.
     travelSearch = window.GeoCore.attachSearchableSelect($('#travel-search'), teamSelect, {
@@ -54,10 +54,14 @@
     teamSelect.addEventListener('change', () => renderTravel(teamSelect.value));
 
     const loadSeason = (year, preferredTeam) => {
+      const loadId = ++travelLoadId;
       $('#travel-eyebrow').textContent = `College football · ${year}`;
       return loadTravelYear(year)
-        .then(teams => {
-          travelData = teams;
+        .then(data => {
+          if (loadId !== travelLoadId) return;
+          travelData = data.teams || [];
+          const fetchedDate = data.as_of_utc ? new Date(data.as_of_utc).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+          $('#travel-note').textContent = `Routes connect each team's home venue to the game venue. Straight-line round trips are estimates, not actual itineraries. ${year === '2026' ? `Season-to-date snapshot: ${fetchedDate}. ` : ''}Only completed regular-season FBS-vs-FBS games with located venues are ranked.`;
           $('#travel-search').value = '';
           travelSearch.refresh();
           const list = currentTravelTeams();
@@ -68,12 +72,13 @@
           if (want) { teamSelect.value = want; renderTravel(want); }
         })
         .catch(err => {
+          if (loadId !== travelLoadId) return;
           $('#travel-team-name').textContent = 'Data could not load';
           $('#travel-routes').textContent = `Could not load travel data: ${err.message}`;
         });
     };
     yearSelect.addEventListener('change', () => loadSeason(yearSelect.value, teamSelect.value));
-    loadSeason('2025', 'Florida');
+    loadSeason('2026', 'Florida');
   };
 
   const renderTravel = (teamName) => {
@@ -83,6 +88,7 @@
     $('#travel-team-name').textContent = team.team;
     $('#travel-total').textContent = Number(team.season_round_trip_miles).toLocaleString();
     $('#travel-games').textContent = Number(team.away_games).toLocaleString();
+    $('#travel-neutral').textContent = Number(team.neutral_games || 0).toLocaleString();
     $('#travel-map-label').textContent = `${team.team} · ${Number(team.season_round_trip_miles).toLocaleString()} mi`;
 
     // List of routes.
@@ -117,7 +123,7 @@
         fillOpacity: 0.85,
       }).addTo(travelLayer);
       const popup = document.createElement('span');
-      popup.textContent = `${team.team} → ${route.opponent} (Week ${route.week})`;
+      popup.textContent = `${team.team} → ${route.venue || route.opponent} (Week ${route.week}${route.neutral_site ? ', neutral site' : ''})`;
       dMarker.bindPopup(popup);
       markers.push(dMarker);
       // Straight line (connector).
@@ -127,7 +133,7 @@
         opacity: 0.6,
       }).addTo(travelLayer);
       // List entry.
-      const label = `${route.opponent} (W${route.week})`;
+      const label = `${route.opponent} (W${route.week})${route.neutral_site ? ' · neutral' : route.site_role === 'relocated_home' ? ' · off-campus home' : ''}`;
       const detail = `${route.result?.outcome || '—'} · ${route.round_trip_miles.toLocaleString()} mi round trip`;
       list.append(window.GeoCore.makeRow(label, detail, () => {
         if (travelMap) travelMap.flyTo([dest.lat, dest.lon], 7);
@@ -140,6 +146,24 @@
       const group = L.featureGroup(markers);
       travelMap.fitBounds(group.getBounds().pad(0.2), { maxZoom: 6 });
     }
+    const ranked = [...travelData].sort((a, b) => Number(b.season_round_trip_miles) - Number(a.season_round_trip_miles));
+    const rank = ranked.findIndex(item => item.team === teamName);
+    $('#travel-rank').textContent = rank >= 0 ? `${rank + 1} / ${ranked.length}` : '—';
+    const ranking = $('#travel-ranking');
+    ranking.replaceChildren();
+    const visible = ranked.slice(0, 10);
+    if (rank >= 10) visible.push(ranked[rank]);
+    visible.forEach((item, index) => {
+      const place = index < 10 ? index + 1 : rank + 1;
+      const row = window.GeoCore.makeRow(`${place}. ${item.team}`, `${Math.round(item.season_round_trip_miles).toLocaleString()} mi`, () => {
+        $('#travel-search').value = '';
+        travelSearch.refresh();
+        $('#travel-team').value = item.team;
+        renderTravel(item.team);
+      });
+      if (item.team === teamName) row.classList.add('rank-selected');
+      ranking.append(row);
+    });
   };
 
   // ---------- Tornado view ----------
@@ -326,77 +350,90 @@
     if (!filtered.length) list.textContent = 'No grid cells match these filters.';
   };
 
-  // ---------- Roads view ----------
+  // ---------- Interstate coverage view ----------
   let roadsMap = null;
   let roadsLayer = null;
-  let roadsData = null;   // features array
-  let roadsMeta = null;
-  let roadsRenderTimer = null;
+  let roadsStates = [];
+  let roadsSearch = null;
+  const roadValue = (state, metric) => Number(metric === 'miles' ? state.route_miles : state.density) || 0;
 
   const initRoads = () => {
     roadsMap = window.GeoCore.createMap($('#roads-map'), [39, -98], 4, { preferCanvas: true });
     if (!roadsMap) return;
     roadsLayer = L.featureGroup().addTo(roadsMap);
     roadsMap.fitBounds(window.GeoCore.usBounds());
-    fetchJson('./public/data/primary_roads_2025.json')
+    fetchJson('./public/data/interstate_coverage_2025.json')
       .then(data => {
-        roadsData = data.features || [];
-        roadsMeta = data.metadata || {};
-        $('#roads-type').addEventListener('change', renderRoads);
-        // Debounce the text search so each keystroke does not redraw thousands
-        // of polylines on the canvas.
-        $('#roads-search').addEventListener('input', () => {
-          clearTimeout(roadsRenderTimer);
-          roadsRenderTimer = setTimeout(renderRoads, 180);
+        roadsStates = data.states || [];
+        if (!roadsStates.length) throw new Error('No state records');
+        roadsSearch = window.GeoCore.attachSearchableSelect($('#roads-search'), $('#roads-state'), {
+          options: [...roadsStates].sort((a, b) => a.name.localeCompare(b.name)),
+          labelOf: state => state.name,
+          valueOf: state => state.postal,
+          emptyEl: $('#roads-state-empty'),
         });
-        renderRoads();
+        $('#roads-state').value = 'FL';
+        $('#roads-state').addEventListener('change', () => renderRoads(true));
+        $('#roads-metric').addEventListener('change', () => renderRoads(false));
+        renderRoads(false);
       })
       .catch(err => {
+        $('#roads-state-name').textContent = 'Data could not load';
         $('#roads-list').textContent = `Could not load road data: ${err.message}`;
       });
   };
 
-  const renderRoads = () => {
-    if (!roadsData) return;
-    const type = $('#roads-type').value;
-    // TIGER names contain spacing such as "I- 95". Match common input "I-95"
-    // and "I 95" to the same route without altering the published source name.
-    const normaliseRoute = name => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const query = normaliseRoute($('#roads-search').value);
-    const filtered = roadsData.filter(f =>
-      (type === '' || f.type === type) &&
-      (query === '' || normaliseRoute(f.name).includes(query)));
-    // Metrics.
-    $('#roads-segments').textContent = filtered.length.toLocaleString();
-    const miles = filtered.reduce((a, f) => a + (Number(f.miles) || 0), 0);
-    $('#roads-miles').textContent = Math.round(miles).toLocaleString();
-    $('#roads-map-label').textContent = `${filtered.length.toLocaleString()} segments`;
+  const renderRoads = (focusState = false) => {
+    if (!roadsStates.length) return;
+    const metric = $('#roads-metric').value;
+    const selectedCode = $('#roads-state').value;
+    const selected = roadsStates.find(state => state.postal === selectedCode);
+    const ranked = [...roadsStates].sort((a, b) => roadValue(b, metric) - roadValue(a, metric));
+    const selectedRank = ranked.findIndex(state => state.postal === selectedCode) + 1;
+    const cap = roadValue(ranked[Math.max(0, Math.floor(ranked.length * 0.1))], metric);
+    const color = state => {
+      const fraction = Math.min(1, roadValue(state, metric) / (cap || 1));
+      return `hsl(220 68% ${93 - Math.round(fraction * 47)}%)`;
+    };
+    $('#roads-state-name').textContent = selected?.name || 'Choose a state';
+    $('#roads-density').textContent = selected ? Number(selected.density).toFixed(1) : '—';
+    $('#roads-miles').textContent = selected ? Math.round(selected.route_miles).toLocaleString() : '—';
+    $('#roads-rank').textContent = selectedRank ? `${selectedRank} / ${ranked.length}` : '—';
+    $('#roads-map-label').textContent = metric === 'miles' ? 'Total Interstate route miles' : 'Interstate miles per 1,000 sq mi';
 
-    // Draw every matching segment so the map and the displayed count have the
-    // same coverage. Canvas handles the static, simplified route geometry.
     roadsLayer?.clearLayers();
-    const byLength = [...filtered].sort((a, b) => (b.miles || 0) - (a.miles || 0));
-    byLength.forEach(f => {
-      const color = f.type === 'I' ? '#1a44d6' : '#c8603f';
-      (f.paths || []).forEach(path => {
-        if (!path || path.length < 2) return;
-        const line = L.polyline(path, { color, weight: 1.4, opacity: 0.75 }).addTo(roadsLayer);
-        line.on('click', () => line.bindPopup(`${f.name || 'Unnamed route'} · ${f.type === 'I' ? 'Interstate' : 'US route'} · ${f.miles} mi (approx.)`).openPopup());
+    let selectedLayer = null;
+    roadsStates.forEach(state => {
+      if (!state.geometry) return;
+      const isSelected = state.postal === selectedCode;
+      const layer = L.geoJSON({ type: 'Feature', geometry: state.geometry }, {
+        style: { color: isSelected ? '#14265b' : '#8695a4', weight: isSelected ? 2.6 : 0.8, fillColor: color(state), fillOpacity: 0.85 },
+      }).addTo(roadsLayer);
+      layer.on('click', () => {
+        $('#roads-search').value = '';
+        roadsSearch.refresh();
+        $('#roads-state').value = state.postal;
+        renderRoads(true);
       });
+      layer.bindPopup(`${state.name} · ${Math.round(state.route_miles).toLocaleString()} Interstate mi · ${Number(state.density).toFixed(1)} mi / 1,000 sq mi`);
+      if (isSelected) selectedLayer = layer;
     });
+    selectedLayer?.bringToFront();
+    if (focusState && selectedLayer) roadsMap.fitBounds(selectedLayer.getBounds().pad(0.12), { maxZoom: 7 });
 
-    // List: longest matching segments only, no giant DOM.
     const list = $('#roads-list');
     list.replaceChildren();
-    byLength.slice(0, 80).forEach(f => {
-      const first = f.paths && f.paths[0] && f.paths[0][0];
-      const main = `${f.name || 'Unnamed route'}`;
-      const detail = `${f.type === 'I' ? 'I' : 'US'} · ${Number(f.miles).toLocaleString()} mi`;
-      list.append(window.GeoCore.makeRow(main, detail, () => {
-        if (roadsMap && first) roadsMap.flyTo(first, 8);
-      }));
+    ranked.forEach((state, index) => {
+      const value = metric === 'miles' ? `${Math.round(state.route_miles).toLocaleString()} mi` : `${Number(state.density).toFixed(1)} mi / 1k sq mi`;
+      const row = window.GeoCore.makeRow(`${index + 1}. ${state.name}`, value, () => {
+        $('#roads-search').value = '';
+        roadsSearch.refresh();
+        $('#roads-state').value = state.postal;
+        renderRoads(true);
+      });
+      if (state.postal === selectedCode) row.classList.add('rank-selected');
+      list.append(row);
     });
-    if (!filtered.length) list.textContent = 'No route segments match these filters.';
   };
 
   // Public API

@@ -1,6 +1,6 @@
 # Geo Info Desk
 
-An interactive atlas of public US geographic data with eleven maps: repeated place names, recent earthquakes, Power Four player hometowns, nearest FBS/Power Four programs by county, weekly 2025 football territory, multi-season college football travel, county solar-noon offset, 2025 tornado reports, a wind turbine grid, FEMA county risk scores, and the Interstate/US-route network. The home catalog and side rail link to each view.
+An interactive atlas of public US geographic data with eleven maps: repeated place names, recent earthquakes, Power Four player hometowns, nearest FBS/Power Four programs by county, weekly 2025 football territory, 2022–2026 college football travel, county solar-noon offset, 2025 tornado reports, a wind turbine grid, FEMA county risk scores, and state Interstate coverage. The home catalog and side rail link to each view.
 
 ## Run locally
 
@@ -24,12 +24,12 @@ python scripts/build_travel.py --all
 python scripts/build_tornado.py
 python scripts/build_wind.py
 python scripts/build_nri.py
-python scripts/build_roads.py
+python scripts/build_interstate_coverage.py
 ```
 
 See [data sources and methods](docs/data-sources.md), [territory rules](docs/territory.md), and [solar-noon method](docs/solar.md) for definitions and limitations. Reload the earthquake view to fetch the latest USGS feed. The wind turbine grid is a snapshot of the USGS API at the data file's retrieval time.
 
-`build_roads.py` requires `pyshp` (included in the installation command above). `build_nri.py` uses only the Python standard library. The risk source is a public ArcGIS mirror whose layer metadata does not specify the underlying FEMA release vintage; the checked-in file records its retrieval time.
+`build_interstate_coverage.py` requires `pyshp` (included in the installation command above). `build_nri.py` uses only the Python standard library. The risk source is a public ArcGIS mirror whose layer metadata does not specify the underlying FEMA release vintage; the checked-in file records its retrieval time.
 
 ## Next topics to evaluate
 
