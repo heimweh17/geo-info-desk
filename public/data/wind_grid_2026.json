@@ -1,0 +1,4436 @@
+{
+  "metadata": {
+    "source_url": "https://energy.usgs.gov/api/uswtdb/v1/turbines?select=case_id,t_state,ylat,xlong,p_year,t_cap&order=case_id.asc",
+    "retrieved_date": "2026-11-28T05:56:23.476408+00:00",
+    "methodology": "Downloaded the USGS Wind Turbine Database via its public API, paged through all records, filtered to the 50 US states + DC and records with valid latitude/longitude.  Records were then binned into 1\u2011degree latitude/longitude cells.  For each cell the script counts turbines, sums known capacities (kW), records the minimum and maximum project year, and tallies per\u2011state contributions.  Cells with no capacity or year data simply omit those fields (null values).",
+    "record_count": 77839,
+    "cell_count": 399
+  },
+  "cells": [
+    {
+      "lat": 18,
+      "lon": -156,
+      "turbine_count": 14,
+      "total_capacity_kw": 21000.0,
+      "min_year": 2007,
+      "max_year": 2007,
+      "state_counts": {
+        "HI": 14
+      }
+    },
+    {
+      "lat": 19,
+      "lon": -156,
+      "turbine_count": 5,
+      "total_capacity_kw": 3300.0,
+      "min_year": 2017,
+      "max_year": 2017,
+      "state_counts": {
+        "HI": 5
+      }
+    },
+    {
+      "lat": 20,
+      "lon": -157,
+      "turbine_count": 42,
+      "total_capacity_kw": 75000.0,
+      "min_year": 2006,
+      "max_year": 2012,
+      "state_counts": {
+        "HI": 42
+      }
+    },
+    {
+      "lat": 20,
+      "lon": -156,
+      "turbine_count": 17,
+      "total_capacity_kw": 10560.0,
+      "min_year": 2006,
+      "max_year": 2013,
+      "state_counts": {
+        "HI": 17
+      }
+    },
+    {
+      "lat": 21,
+      "lon": -159,
+      "turbine_count": 30,
+      "total_capacity_kw": 69000.0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "HI": 30
+      }
+    },
+    {
+      "lat": 21,
+      "lon": -158,
+      "turbine_count": 20,
+      "total_capacity_kw": 57600.0,
+      "min_year": 2011,
+      "max_year": 2020,
+      "state_counts": {
+        "HI": 20
+      }
+    },
+    {
+      "lat": 25,
+      "lon": -98,
+      "turbine_count": 1,
+      "total_capacity_kw": 0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "TX": 1
+      }
+    },
+    {
+      "lat": 26,
+      "lon": -100,
+      "turbine_count": 95,
+      "total_capacity_kw": 365400.0,
+      "min_year": 2019,
+      "max_year": 2020,
+      "state_counts": {
+        "TX": 95
+      }
+    },
+    {
+      "lat": 26,
+      "lon": -99,
+      "turbine_count": 522,
+      "total_capacity_kw": 1324300.0,
+      "min_year": 2015,
+      "max_year": 2025,
+      "state_counts": {
+        "TX": 522
+      }
+    },
+    {
+      "lat": 26,
+      "lon": -98,
+      "turbine_count": 1095,
+      "total_capacity_kw": 2814330.0,
+      "min_year": 2009,
+      "max_year": 2025,
+      "state_counts": {
+        "TX": 1095
+      }
+    },
+    {
+      "lat": 27,
+      "lon": -100,
+      "turbine_count": 131,
+      "total_capacity_kw": 339360.0,
+      "min_year": 2012,
+      "max_year": 2021,
+      "state_counts": {
+        "TX": 131
+      }
+    },
+    {
+      "lat": 27,
+      "lon": -99,
+      "turbine_count": 474,
+      "total_capacity_kw": 938930.0,
+      "min_year": 2010,
+      "max_year": 2018,
+      "state_counts": {
+        "TX": 474
+      }
+    },
+    {
+      "lat": 27,
+      "lon": -98,
+      "turbine_count": 711,
+      "total_capacity_kw": 1740665.0,
+      "min_year": 2009,
+      "max_year": 2022,
+      "state_counts": {
+        "TX": 711
+      }
+    },
+    {
+      "lat": 28,
+      "lon": -98,
+      "turbine_count": 417,
+      "total_capacity_kw": 1202960.0,
+      "min_year": 2010,
+      "max_year": 2022,
+      "state_counts": {
+        "TX": 417
+      }
+    },
+    {
+      "lat": 28,
+      "lon": -97,
+      "turbine_count": 2,
+      "total_capacity_kw": 9000.0,
+      "min_year": 2025,
+      "max_year": 2025,
+      "state_counts": {
+        "TX": 2
+      }
+    },
+    {
+      "lat": 28,
+      "lon": -96,
+      "turbine_count": 102,
+      "total_capacity_kw": 385200.0,
+      "min_year": 2020,
+      "max_year": 2025,
+      "state_counts": {
+        "TX": 102
+      }
+    },
+    {
+      "lat": 29,
+      "lon": -101,
+      "turbine_count": 124,
+      "total_capacity_kw": 248340.0,
+      "min_year": 2012,
+      "max_year": 2017,
+      "state_counts": {
+        "TX": 124
+      }
+    },
+    {
+      "lat": 29,
+      "lon": -97,
+      "turbine_count": 74,
+      "total_capacity_kw": 280200.0,
+      "min_year": 2024,
+      "max_year": 2025,
+      "state_counts": {
+        "TX": 74
+      }
+    },
+    {
+      "lat": 29,
+      "lon": -96,
+      "turbine_count": 19,
+      "total_capacity_kw": 85500.0,
+      "min_year": 2025,
+      "max_year": 2025,
+      "state_counts": {
+        "TX": 19
+      }
+    },
+    {
+      "lat": 30,
+      "lon": -103,
+      "turbine_count": 581,
+      "total_capacity_kw": 652780.0,
+      "min_year": 2001,
+      "max_year": 2020,
+      "state_counts": {
+        "TX": 581
+      }
+    },
+    {
+      "lat": 30,
+      "lon": -102,
+      "turbine_count": 341,
+      "total_capacity_kw": 1035520.0,
+      "min_year": 2019,
+      "max_year": 2025,
+      "state_counts": {
+        "TX": 341
+      }
+    },
+    {
+      "lat": 31,
+      "lon": -107,
+      "turbine_count": 2,
+      "total_capacity_kw": 0,
+      "min_year": 2015,
+      "max_year": 2015,
+      "state_counts": {
+        "TX": 2
+      }
+    },
+    {
+      "lat": 31,
+      "lon": -103,
+      "turbine_count": 266,
+      "total_capacity_kw": 356700.0,
+      "min_year": 2001,
+      "max_year": 2019,
+      "state_counts": {
+        "TX": 266
+      }
+    },
+    {
+      "lat": 31,
+      "lon": -102,
+      "turbine_count": 1224,
+      "total_capacity_kw": 3020226.0,
+      "min_year": 2007,
+      "max_year": 2026,
+      "state_counts": {
+        "TX": 1224
+      }
+    },
+    {
+      "lat": 31,
+      "lon": -101,
+      "turbine_count": 821,
+      "total_capacity_kw": 1660170.0,
+      "min_year": 2008,
+      "max_year": 2020,
+      "state_counts": {
+        "TX": 821
+      }
+    },
+    {
+      "lat": 31,
+      "lon": -100,
+      "turbine_count": 268,
+      "total_capacity_kw": 876480.0,
+      "min_year": 2018,
+      "max_year": 2020,
+      "state_counts": {
+        "TX": 268
+      }
+    },
+    {
+      "lat": 31,
+      "lon": -99,
+      "turbine_count": 377,
+      "total_capacity_kw": 1047900.0,
+      "min_year": 2013,
+      "max_year": 2023,
+      "state_counts": {
+        "TX": 377
+      }
+    },
+    {
+      "lat": 31,
+      "lon": -98,
+      "turbine_count": 13,
+      "total_capacity_kw": 0,
+      "min_year": 2026,
+      "max_year": 2026,
+      "state_counts": {
+        "TX": 13
+      }
+    },
+    {
+      "lat": 31,
+      "lon": -97,
+      "turbine_count": 343,
+      "total_capacity_kw": 893760.0,
+      "min_year": 2020,
+      "max_year": 2026,
+      "state_counts": {
+        "TX": 343
+      }
+    },
+    {
+      "lat": 32,
+      "lon": -119,
+      "turbine_count": 3,
+      "total_capacity_kw": 675.0,
+      "min_year": 1998,
+      "max_year": 1999,
+      "state_counts": {
+        "CA": 3
+      }
+    },
+    {
+      "lat": 32,
+      "lon": -117,
+      "turbine_count": 174,
+      "total_capacity_kw": 397850.0,
+      "min_year": 2005,
+      "max_year": 2018,
+      "state_counts": {
+        "CA": 174
+      }
+    },
+    {
+      "lat": 32,
+      "lon": -116,
+      "turbine_count": 21,
+      "total_capacity_kw": 49280.0,
+      "min_year": 2012,
+      "max_year": 2013,
+      "state_counts": {
+        "CA": 21
+      }
+    },
+    {
+      "lat": 32,
+      "lon": -111,
+      "turbine_count": 15,
+      "total_capacity_kw": 30000.0,
+      "min_year": 2015,
+      "max_year": 2015,
+      "state_counts": {
+        "AZ": 15
+      }
+    },
+    {
+      "lat": 32,
+      "lon": -109,
+      "turbine_count": 1,
+      "total_capacity_kw": 0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "NM": 1
+      }
+    },
+    {
+      "lat": 32,
+      "lon": -108,
+      "turbine_count": 28,
+      "total_capacity_kw": 50400.0,
+      "min_year": 2011,
+      "max_year": 2011,
+      "state_counts": {
+        "NM": 28
+      }
+    },
+    {
+      "lat": 32,
+      "lon": -104,
+      "turbine_count": 54,
+      "total_capacity_kw": 191900.0,
+      "min_year": 2012,
+      "max_year": 2020,
+      "state_counts": {
+        "NM": 48,
+        "TX": 6
+      }
+    },
+    {
+      "lat": 32,
+      "lon": -103,
+      "turbine_count": 96,
+      "total_capacity_kw": 219450.0,
+      "min_year": 2009,
+      "max_year": 2020,
+      "state_counts": {
+        "TX": 96
+      }
+    },
+    {
+      "lat": 32,
+      "lon": -102,
+      "turbine_count": 1296,
+      "total_capacity_kw": 2255610.0,
+      "min_year": 1999,
+      "max_year": 2026,
+      "state_counts": {
+        "TX": 1296
+      }
+    },
+    {
+      "lat": 32,
+      "lon": -101,
+      "turbine_count": 2604,
+      "total_capacity_kw": 4630625.0,
+      "min_year": 2001,
+      "max_year": 2026,
+      "state_counts": {
+        "TX": 2604
+      }
+    },
+    {
+      "lat": 32,
+      "lon": -100,
+      "turbine_count": 635,
+      "total_capacity_kw": 1744320.0,
+      "min_year": 2006,
+      "max_year": 2024,
+      "state_counts": {
+        "TX": 635
+      }
+    },
+    {
+      "lat": 32,
+      "lon": -99,
+      "turbine_count": 134,
+      "total_capacity_kw": 298730.0,
+      "min_year": 2008,
+      "max_year": 2025,
+      "state_counts": {
+        "TX": 134
+      }
+    },
+    {
+      "lat": 32,
+      "lon": -98,
+      "turbine_count": 6,
+      "total_capacity_kw": 100.0,
+      "min_year": 2010,
+      "max_year": 2026,
+      "state_counts": {
+        "TX": 6
+      }
+    },
+    {
+      "lat": 32,
+      "lon": -97,
+      "turbine_count": 74,
+      "total_capacity_kw": 0,
+      "min_year": 2026,
+      "max_year": 2026,
+      "state_counts": {
+        "TX": 74
+      }
+    },
+    {
+      "lat": 33,
+      "lon": -120,
+      "turbine_count": 7,
+      "total_capacity_kw": 0,
+      "min_year": null,
+      "max_year": null,
+      "state_counts": {
+        "CA": 7
+      }
+    },
+    {
+      "lat": 33,
+      "lon": -117,
+      "turbine_count": 624,
+      "total_capacity_kw": 666650.0,
+      "min_year": 1984,
+      "max_year": 2025,
+      "state_counts": {
+        "CA": 624
+      }
+    },
+    {
+      "lat": 33,
+      "lon": -106,
+      "turbine_count": 221,
+      "total_capacity_kw": 0,
+      "min_year": 2025,
+      "max_year": 2026,
+      "state_counts": {
+        "NM": 221
+      }
+    },
+    {
+      "lat": 33,
+      "lon": -104,
+      "turbine_count": 516,
+      "total_capacity_kw": 987195.0,
+      "min_year": 2005,
+      "max_year": 2020,
+      "state_counts": {
+        "NM": 516
+      }
+    },
+    {
+      "lat": 33,
+      "lon": -103,
+      "turbine_count": 73,
+      "total_capacity_kw": 150590.0,
+      "min_year": 2015,
+      "max_year": 2021,
+      "state_counts": {
+        "TX": 73
+      }
+    },
+    {
+      "lat": 33,
+      "lon": -102,
+      "turbine_count": 774,
+      "total_capacity_kw": 1665930.0,
+      "min_year": 2005,
+      "max_year": 2025,
+      "state_counts": {
+        "TX": 774
+      }
+    },
+    {
+      "lat": 33,
+      "lon": -101,
+      "turbine_count": 121,
+      "total_capacity_kw": 252460.0,
+      "min_year": 2008,
+      "max_year": 2020,
+      "state_counts": {
+        "TX": 121
+      }
+    },
+    {
+      "lat": 33,
+      "lon": -100,
+      "turbine_count": 1464,
+      "total_capacity_kw": 3711810.0,
+      "min_year": 2015,
+      "max_year": 2026,
+      "state_counts": {
+        "TX": 1464
+      }
+    },
+    {
+      "lat": 33,
+      "lon": -99,
+      "turbine_count": 726,
+      "total_capacity_kw": 1578445.0,
+      "min_year": 2009,
+      "max_year": 2024,
+      "state_counts": {
+        "TX": 726
+      }
+    },
+    {
+      "lat": 33,
+      "lon": -98,
+      "turbine_count": 182,
+      "total_capacity_kw": 425955.0,
+      "min_year": 2008,
+      "max_year": 2021,
+      "state_counts": {
+        "TX": 182
+      }
+    },
+    {
+      "lat": 33,
+      "lon": -97,
+      "turbine_count": 2,
+      "total_capacity_kw": 0,
+      "min_year": 2011,
+      "max_year": 2011,
+      "state_counts": {
+        "TX": 2
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -121,
+      "turbine_count": 27,
+      "total_capacity_kw": 95250.0,
+      "min_year": 2023,
+      "max_year": 2023,
+      "state_counts": {
+        "CA": 27
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -119,
+      "turbine_count": 259,
+      "total_capacity_kw": 508300.0,
+      "min_year": 2004,
+      "max_year": 2017,
+      "state_counts": {
+        "CA": 259
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -118,
+      "turbine_count": 6,
+      "total_capacity_kw": 7950.0,
+      "min_year": 2005,
+      "max_year": 2012,
+      "state_counts": {
+        "CA": 6
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -117,
+      "turbine_count": 1,
+      "total_capacity_kw": 1500.0,
+      "min_year": 2009,
+      "max_year": 2009,
+      "state_counts": {
+        "CA": 1
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -111,
+      "turbine_count": 279,
+      "total_capacity_kw": 583100.0,
+      "min_year": 2009,
+      "max_year": 2025,
+      "state_counts": {
+        "AZ": 279
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -109,
+      "turbine_count": 34,
+      "total_capacity_kw": 99800.0,
+      "min_year": 2021,
+      "max_year": 2021,
+      "state_counts": {
+        "NM": 34
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -106,
+      "turbine_count": 1431,
+      "total_capacity_kw": 1928915.0,
+      "min_year": 2009,
+      "max_year": 2025,
+      "state_counts": {
+        "NM": 1431
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -105,
+      "turbine_count": 158,
+      "total_capacity_kw": 261560.0,
+      "min_year": 2003,
+      "max_year": 2022,
+      "state_counts": {
+        "NM": 158
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -104,
+      "turbine_count": 296,
+      "total_capacity_kw": 737700.0,
+      "min_year": 2014,
+      "max_year": 2024,
+      "state_counts": {
+        "NM": 286,
+        "TX": 10
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -103,
+      "turbine_count": 740,
+      "total_capacity_kw": 1377350.0,
+      "min_year": 2014,
+      "max_year": 2026,
+      "state_counts": {
+        "TX": 740
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -102,
+      "turbine_count": 512,
+      "total_capacity_kw": 1130479.0,
+      "min_year": 2007,
+      "max_year": 2025,
+      "state_counts": {
+        "TX": 512
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -100,
+      "turbine_count": 383,
+      "total_capacity_kw": 853050.0,
+      "min_year": 2012,
+      "max_year": 2019,
+      "state_counts": {
+        "TX": 383
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -99,
+      "turbine_count": 340,
+      "total_capacity_kw": 818070.0,
+      "min_year": 2003,
+      "max_year": 2024,
+      "state_counts": {
+        "OK": 340
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -98,
+      "turbine_count": 347,
+      "total_capacity_kw": 740925.0,
+      "min_year": 2014,
+      "max_year": 2021,
+      "state_counts": {
+        "OK": 347
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -97,
+      "turbine_count": 173,
+      "total_capacity_kw": 421600.0,
+      "min_year": 2020,
+      "max_year": 2026,
+      "state_counts": {
+        "OK": 173
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -96,
+      "turbine_count": 29,
+      "total_capacity_kw": 82800.0,
+      "min_year": 1983,
+      "max_year": 2019,
+      "state_counts": {
+        "OK": 29
+      }
+    },
+    {
+      "lat": 34,
+      "lon": -91,
+      "turbine_count": 41,
+      "total_capacity_kw": 184500.0,
+      "min_year": 2024,
+      "max_year": 2024,
+      "state_counts": {
+        "MS": 41
+      }
+    },
+    {
+      "lat": 35,
+      "lon": -119,
+      "turbine_count": 2993,
+      "total_capacity_kw": 2748561.0,
+      "min_year": 1982,
+      "max_year": 2021,
+      "state_counts": {
+        "CA": 2993
+      }
+    },
+    {
+      "lat": 35,
+      "lon": -115,
+      "turbine_count": 132,
+      "total_capacity_kw": 359600.0,
+      "min_year": 2011,
+      "max_year": 2020,
+      "state_counts": {
+        "NV": 1,
+        "AZ": 131
+      }
+    },
+    {
+      "lat": 35,
+      "lon": -113,
+      "turbine_count": 62,
+      "total_capacity_kw": 99200.0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "AZ": 62
+      }
+    },
+    {
+      "lat": 35,
+      "lon": -112,
+      "turbine_count": 50,
+      "total_capacity_kw": 162960.0,
+      "min_year": 2024,
+      "max_year": 2024,
+      "state_counts": {
+        "AZ": 50
+      }
+    },
+    {
+      "lat": 35,
+      "lon": -108,
+      "turbine_count": 64,
+      "total_capacity_kw": 102400.0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "NM": 64
+      }
+    },
+    {
+      "lat": 35,
+      "lon": -107,
+      "turbine_count": 1,
+      "total_capacity_kw": 0,
+      "min_year": null,
+      "max_year": null,
+      "state_counts": {
+        "NM": 1
+      }
+    },
+    {
+      "lat": 35,
+      "lon": -106,
+      "turbine_count": 75,
+      "total_capacity_kw": 0,
+      "min_year": 2014,
+      "max_year": 2025,
+      "state_counts": {
+        "NM": 75
+      }
+    },
+    {
+      "lat": 35,
+      "lon": -104,
+      "turbine_count": 1,
+      "total_capacity_kw": 1500.0,
+      "min_year": 2008,
+      "max_year": 2008,
+      "state_counts": {
+        "NM": 1
+      }
+    },
+    {
+      "lat": 35,
+      "lon": -103,
+      "turbine_count": 447,
+      "total_capacity_kw": 952550.0,
+      "min_year": 2007,
+      "max_year": 2019,
+      "state_counts": {
+        "TX": 447
+      }
+    },
+    {
+      "lat": 35,
+      "lon": -102,
+      "turbine_count": 821,
+      "total_capacity_kw": 1578850.0,
+      "min_year": 2001,
+      "max_year": 2023,
+      "state_counts": {
+        "TX": 821
+      }
+    },
+    {
+      "lat": 35,
+      "lon": -101,
+      "turbine_count": 243,
+      "total_capacity_kw": 462600.0,
+      "min_year": 2014,
+      "max_year": 2016,
+      "state_counts": {
+        "TX": 243
+      }
+    },
+    {
+      "lat": 35,
+      "lon": -100,
+      "turbine_count": 413,
+      "total_capacity_kw": 836000.0,
+      "min_year": 2008,
+      "max_year": 2023,
+      "state_counts": {
+        "OK": 413
+      }
+    },
+    {
+      "lat": 35,
+      "lon": -99,
+      "turbine_count": 1089,
+      "total_capacity_kw": 2321695.0,
+      "min_year": 2005,
+      "max_year": 2024,
+      "state_counts": {
+        "OK": 1089
+      }
+    },
+    {
+      "lat": 35,
+      "lon": -98,
+      "turbine_count": 257,
+      "total_capacity_kw": 566300.0,
+      "min_year": 2001,
+      "max_year": 2024,
+      "state_counts": {
+        "OK": 257
+      }
+    },
+    {
+      "lat": 35,
+      "lon": -95,
+      "turbine_count": 1,
+      "total_capacity_kw": 100.0,
+      "min_year": 2003,
+      "max_year": 2003,
+      "state_counts": {
+        "AR": 1
+      }
+    },
+    {
+      "lat": 35,
+      "lon": -91,
+      "turbine_count": 32,
+      "total_capacity_kw": 144000.0,
+      "min_year": 2025,
+      "max_year": 2025,
+      "state_counts": {
+        "AR": 32
+      }
+    },
+    {
+      "lat": 36,
+      "lon": -122,
+      "turbine_count": 8,
+      "total_capacity_kw": 16290.0,
+      "min_year": 2014,
+      "max_year": 2022,
+      "state_counts": {
+        "CA": 8
+      }
+    },
+    {
+      "lat": 36,
+      "lon": -120,
+      "turbine_count": 1,
+      "total_capacity_kw": 0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "CA": 1
+      }
+    },
+    {
+      "lat": 36,
+      "lon": -104,
+      "turbine_count": 2,
+      "total_capacity_kw": 0,
+      "min_year": 2013,
+      "max_year": 2013,
+      "state_counts": {
+        "NM": 2
+      }
+    },
+    {
+      "lat": 36,
+      "lon": -102,
+      "turbine_count": 734,
+      "total_capacity_kw": 1680500.0,
+      "min_year": 2003,
+      "max_year": 2022,
+      "state_counts": {
+        "TX": 551,
+        "OK": 183
+      }
+    },
+    {
+      "lat": 36,
+      "lon": -101,
+      "turbine_count": 398,
+      "total_capacity_kw": 870070.0,
+      "min_year": 2014,
+      "max_year": 2024,
+      "state_counts": {
+        "TX": 40,
+        "OK": 358
+      }
+    },
+    {
+      "lat": 36,
+      "lon": -100,
+      "turbine_count": 690,
+      "total_capacity_kw": 1553300.0,
+      "min_year": 2003,
+      "max_year": 2022,
+      "state_counts": {
+        "OK": 690
+      }
+    },
+    {
+      "lat": 36,
+      "lon": -99,
+      "turbine_count": 482,
+      "total_capacity_kw": 1087560.0,
+      "min_year": 2011,
+      "max_year": 2021,
+      "state_counts": {
+        "OK": 482
+      }
+    },
+    {
+      "lat": 36,
+      "lon": -98,
+      "turbine_count": 1383,
+      "total_capacity_kw": 3034635.0,
+      "min_year": 2012,
+      "max_year": 2025,
+      "state_counts": {
+        "OK": 1383
+      }
+    },
+    {
+      "lat": 36,
+      "lon": -97,
+      "turbine_count": 105,
+      "total_capacity_kw": 251160.0,
+      "min_year": 2015,
+      "max_year": 2021,
+      "state_counts": {
+        "OK": 105
+      }
+    },
+    {
+      "lat": 36,
+      "lon": -94,
+      "turbine_count": 30,
+      "total_capacity_kw": 0,
+      "min_year": 2025,
+      "max_year": 2026,
+      "state_counts": {
+        "AR": 30
+      }
+    },
+    {
+      "lat": 36,
+      "lon": -85,
+      "turbine_count": 15,
+      "total_capacity_kw": 27000.0,
+      "min_year": 2004,
+      "max_year": 2004,
+      "state_counts": {
+        "TN": 15
+      }
+    },
+    {
+      "lat": 36,
+      "lon": -82,
+      "turbine_count": 3,
+      "total_capacity_kw": 0,
+      "min_year": 2009,
+      "max_year": 2024,
+      "state_counts": {
+        "NC": 3
+      }
+    },
+    {
+      "lat": 36,
+      "lon": -77,
+      "turbine_count": 151,
+      "total_capacity_kw": 397000.0,
+      "min_year": 2017,
+      "max_year": 2024,
+      "state_counts": {
+        "NC": 149,
+        "VA": 2
+      }
+    },
+    {
+      "lat": 37,
+      "lon": -122,
+      "turbine_count": 247,
+      "total_capacity_kw": 330250.0,
+      "min_year": 1985,
+      "max_year": 2026,
+      "state_counts": {
+        "CA": 247
+      }
+    },
+    {
+      "lat": 37,
+      "lon": -110,
+      "turbine_count": 27,
+      "total_capacity_kw": 62100.0,
+      "min_year": 2016,
+      "max_year": 2016,
+      "state_counts": {
+        "UT": 27
+      }
+    },
+    {
+      "lat": 37,
+      "lon": -105,
+      "turbine_count": 81,
+      "total_capacity_kw": 157060.0,
+      "min_year": 2012,
+      "max_year": 2019,
+      "state_counts": {
+        "CO": 81
+      }
+    },
+    {
+      "lat": 37,
+      "lon": -103,
+      "turbine_count": 188,
+      "total_capacity_kw": 312300.0,
+      "min_year": 2003,
+      "max_year": 2017,
+      "state_counts": {
+        "CO": 188
+      }
+    },
+    {
+      "lat": 37,
+      "lon": -102,
+      "turbine_count": 132,
+      "total_capacity_kw": 244200.0,
+      "min_year": 2013,
+      "max_year": 2013,
+      "state_counts": {
+        "KS": 132
+      }
+    },
+    {
+      "lat": 37,
+      "lon": -101,
+      "turbine_count": 471,
+      "total_capacity_kw": 887550.0,
+      "min_year": 2001,
+      "max_year": 2021,
+      "state_counts": {
+        "KS": 471
+      }
+    },
+    {
+      "lat": 37,
+      "lon": -100,
+      "turbine_count": 699,
+      "total_capacity_kw": 1514790.0,
+      "min_year": 2006,
+      "max_year": 2021,
+      "state_counts": {
+        "KS": 699
+      }
+    },
+    {
+      "lat": 37,
+      "lon": -99,
+      "turbine_count": 802,
+      "total_capacity_kw": 1616415.0,
+      "min_year": 2009,
+      "max_year": 2025,
+      "state_counts": {
+        "KS": 802
+      }
+    },
+    {
+      "lat": 37,
+      "lon": -98,
+      "turbine_count": 188,
+      "total_capacity_kw": 475240.0,
+      "min_year": 2015,
+      "max_year": 2025,
+      "state_counts": {
+        "KS": 188
+      }
+    },
+    {
+      "lat": 37,
+      "lon": -97,
+      "turbine_count": 211,
+      "total_capacity_kw": 349800.0,
+      "min_year": 2005,
+      "max_year": 2011,
+      "state_counts": {
+        "KS": 211
+      }
+    },
+    {
+      "lat": 37,
+      "lon": -96,
+      "turbine_count": 236,
+      "total_capacity_kw": 599395.0,
+      "min_year": 2019,
+      "max_year": 2021,
+      "state_counts": {
+        "KS": 236
+      }
+    },
+    {
+      "lat": 37,
+      "lon": -95,
+      "turbine_count": 151,
+      "total_capacity_kw": 343480.0,
+      "min_year": 2020,
+      "max_year": 2021,
+      "state_counts": {
+        "MO": 127,
+        "KS": 24
+      }
+    },
+    {
+      "lat": 37,
+      "lon": -94,
+      "turbine_count": 11,
+      "total_capacity_kw": 23000.0,
+      "min_year": 2021,
+      "max_year": 2021,
+      "state_counts": {
+        "MO": 11
+      }
+    },
+    {
+      "lat": 37,
+      "lon": -85,
+      "turbine_count": 1,
+      "total_capacity_kw": 0,
+      "min_year": null,
+      "max_year": null,
+      "state_counts": {
+        "KY": 1
+      }
+    },
+    {
+      "lat": 37,
+      "lon": -80,
+      "turbine_count": 13,
+      "total_capacity_kw": 0,
+      "min_year": null,
+      "max_year": null,
+      "state_counts": {
+        "VA": 13
+      }
+    },
+    {
+      "lat": 37,
+      "lon": -76,
+      "turbine_count": 1,
+      "total_capacity_kw": 750.0,
+      "min_year": 2017,
+      "max_year": 2017,
+      "state_counts": {
+        "MD": 1
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -123,
+      "turbine_count": 3,
+      "total_capacity_kw": 3575.0,
+      "min_year": 2009,
+      "max_year": 2014,
+      "state_counts": {
+        "CA": 3
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -122,
+      "turbine_count": 528,
+      "total_capacity_kw": 1093800.0,
+      "min_year": 2003,
+      "max_year": 2024,
+      "state_counts": {
+        "CA": 528
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -113,
+      "turbine_count": 165,
+      "total_capacity_kw": 305500.0,
+      "min_year": 2009,
+      "max_year": 2011,
+      "state_counts": {
+        "UT": 165
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -105,
+      "turbine_count": 72,
+      "total_capacity_kw": 122500.0,
+      "min_year": 2010,
+      "max_year": 2015,
+      "state_counts": {
+        "CO": 72
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -104,
+      "turbine_count": 3,
+      "total_capacity_kw": 6000.0,
+      "min_year": 2018,
+      "max_year": 2018,
+      "state_counts": {
+        "CO": 3
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -103,
+      "turbine_count": 134,
+      "total_capacity_kw": 194200.0,
+      "min_year": 2004,
+      "max_year": 2026,
+      "state_counts": {
+        "CO": 134
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -102,
+      "turbine_count": 33,
+      "total_capacity_kw": 99000.0,
+      "min_year": 2009,
+      "max_year": 2009,
+      "state_counts": {
+        "KS": 33
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -100,
+      "turbine_count": 200,
+      "total_capacity_kw": 369340.0,
+      "min_year": 2013,
+      "max_year": 2015,
+      "state_counts": {
+        "KS": 200
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -99,
+      "turbine_count": 289,
+      "total_capacity_kw": 456700.0,
+      "min_year": 2008,
+      "max_year": 2012,
+      "state_counts": {
+        "KS": 289
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -98,
+      "turbine_count": 165,
+      "total_capacity_kw": 493830.0,
+      "min_year": 2013,
+      "max_year": 2023,
+      "state_counts": {
+        "KS": 165
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -97,
+      "turbine_count": 42,
+      "total_capacity_kw": 126315.0,
+      "min_year": 2020,
+      "max_year": 2023,
+      "state_counts": {
+        "KS": 42
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -96,
+      "turbine_count": 130,
+      "total_capacity_kw": 320955.0,
+      "min_year": 2015,
+      "max_year": 2020,
+      "state_counts": {
+        "KS": 130
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -94,
+      "turbine_count": 1,
+      "total_capacity_kw": 0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "MO": 1
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -81,
+      "turbine_count": 87,
+      "total_capacity_kw": 156700.0,
+      "min_year": 2010,
+      "max_year": 2020,
+      "state_counts": {
+        "WV": 87
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -80,
+      "turbine_count": 31,
+      "total_capacity_kw": 51150.0,
+      "min_year": 2011,
+      "max_year": 2011,
+      "state_counts": {
+        "WV": 31
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -77,
+      "turbine_count": 3,
+      "total_capacity_kw": 300.0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "MD": 3
+      }
+    },
+    {
+      "lat": 38,
+      "lon": -76,
+      "turbine_count": 1,
+      "total_capacity_kw": 2000.0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "DE": 1
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -118,
+      "turbine_count": 1,
+      "total_capacity_kw": 0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "NV": 1
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -115,
+      "turbine_count": 66,
+      "total_capacity_kw": 151800.0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "NV": 66
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -106,
+      "turbine_count": 6,
+      "total_capacity_kw": 7100.0,
+      "min_year": 2009,
+      "max_year": 2011,
+      "state_counts": {
+        "CO": 6
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -105,
+      "turbine_count": 113,
+      "total_capacity_kw": 201850.0,
+      "min_year": 2005,
+      "max_year": 2018,
+      "state_counts": {
+        "CO": 113
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -104,
+      "turbine_count": 853,
+      "total_capacity_kw": 1612640.0,
+      "min_year": 2011,
+      "max_year": 2023,
+      "state_counts": {
+        "CO": 853
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -103,
+      "turbine_count": 755,
+      "total_capacity_kw": 865660.0,
+      "min_year": 2010,
+      "max_year": 2026,
+      "state_counts": {
+        "CO": 755
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -102,
+      "turbine_count": 98,
+      "total_capacity_kw": 257250.0,
+      "min_year": 2019,
+      "max_year": 2019,
+      "state_counts": {
+        "KS": 98
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -101,
+      "turbine_count": 80,
+      "total_capacity_kw": 216935.0,
+      "min_year": 2019,
+      "max_year": 2021,
+      "state_counts": {
+        "KS": 80
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -100,
+      "turbine_count": 47,
+      "total_capacity_kw": 84130.0,
+      "min_year": 2015,
+      "max_year": 2015,
+      "state_counts": {
+        "KS": 47
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -98,
+      "turbine_count": 304,
+      "total_capacity_kw": 844790.0,
+      "min_year": 2008,
+      "max_year": 2023,
+      "state_counts": {
+        "KS": 304
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -97,
+      "turbine_count": 211,
+      "total_capacity_kw": 537640.0,
+      "min_year": 2016,
+      "max_year": 2021,
+      "state_counts": {
+        "KS": 211
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -96,
+      "turbine_count": 53,
+      "total_capacity_kw": 134680.0,
+      "min_year": 2020,
+      "max_year": 2020,
+      "state_counts": {
+        "KS": 53
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -95,
+      "turbine_count": 161,
+      "total_capacity_kw": 296910.0,
+      "min_year": 2010,
+      "max_year": 2016,
+      "state_counts": {
+        "MO": 161
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -92,
+      "turbine_count": 1,
+      "total_capacity_kw": 900.0,
+      "min_year": 2009,
+      "max_year": 2009,
+      "state_counts": {
+        "IL": 1
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -91,
+      "turbine_count": 106,
+      "total_capacity_kw": 304060.0,
+      "min_year": 2011,
+      "max_year": 2025,
+      "state_counts": {
+        "IL": 106
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -90,
+      "turbine_count": 166,
+      "total_capacity_kw": 345160.0,
+      "min_year": 2009,
+      "max_year": 2025,
+      "state_counts": {
+        "IL": 166
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -89,
+      "turbine_count": 51,
+      "total_capacity_kw": 159800.0,
+      "min_year": 2009,
+      "max_year": 2020,
+      "state_counts": {
+        "IL": 51
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -88,
+      "turbine_count": 18,
+      "total_capacity_kw": 75600.0,
+      "min_year": 2020,
+      "max_year": 2020,
+      "state_counts": {
+        "IL": 18
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -87,
+      "turbine_count": 1,
+      "total_capacity_kw": 50.0,
+      "min_year": 2008,
+      "max_year": 2008,
+      "state_counts": {
+        "IN": 1
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -80,
+      "turbine_count": 406,
+      "total_capacity_kw": 723450.0,
+      "min_year": 2001,
+      "max_year": 2021,
+      "state_counts": {
+        "PA": 88,
+        "WV": 249,
+        "MD": 69
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -79,
+      "turbine_count": 129,
+      "total_capacity_kw": 261600.0,
+      "min_year": 2003,
+      "max_year": 2025,
+      "state_counts": {
+        "PA": 112,
+        "MD": 17
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -77,
+      "turbine_count": 2,
+      "total_capacity_kw": 3200.0,
+      "min_year": 2011,
+      "max_year": 2011,
+      "state_counts": {
+        "PA": 2
+      }
+    },
+    {
+      "lat": 39,
+      "lon": -75,
+      "turbine_count": 5,
+      "total_capacity_kw": 7500.0,
+      "min_year": 2005,
+      "max_year": 2005,
+      "state_counts": {
+        "NJ": 5
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -123,
+      "turbine_count": 1,
+      "total_capacity_kw": 1500.0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "CA": 1
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -122,
+      "turbine_count": 44,
+      "total_capacity_kw": 101200.0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "CA": 44
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -113,
+      "turbine_count": 2,
+      "total_capacity_kw": 3290.0,
+      "min_year": 2009,
+      "max_year": 2016,
+      "state_counts": {
+        "UT": 2
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -112,
+      "turbine_count": 14,
+      "total_capacity_kw": 19785.0,
+      "min_year": 2000,
+      "max_year": 2015,
+      "state_counts": {
+        "UT": 14
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -105,
+      "turbine_count": 228,
+      "total_capacity_kw": 326520.0,
+      "min_year": 2007,
+      "max_year": 2020,
+      "state_counts": {
+        "CO": 228
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -104,
+      "turbine_count": 672,
+      "total_capacity_kw": 1131540.0,
+      "min_year": 2001,
+      "max_year": 2024,
+      "state_counts": {
+        "CO": 672
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -103,
+      "turbine_count": 209,
+      "total_capacity_kw": 435990.0,
+      "min_year": 2006,
+      "max_year": 2021,
+      "state_counts": {
+        "CO": 209
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -101,
+      "turbine_count": 1,
+      "total_capacity_kw": 0,
+      "min_year": 2013,
+      "max_year": 2013,
+      "state_counts": {
+        "NE": 1
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -99,
+      "turbine_count": 129,
+      "total_capacity_kw": 318500.0,
+      "min_year": 2016,
+      "max_year": 2022,
+      "state_counts": {
+        "NE": 129
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -98,
+      "turbine_count": 106,
+      "total_capacity_kw": 305850.0,
+      "min_year": 2017,
+      "max_year": 2021,
+      "state_counts": {
+        "NE": 106
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -97,
+      "turbine_count": 46,
+      "total_capacity_kw": 76120.0,
+      "min_year": 1998,
+      "max_year": 2013,
+      "state_counts": {
+        "NE": 46
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -96,
+      "turbine_count": 458,
+      "total_capacity_kw": 1135260.0,
+      "min_year": 2008,
+      "max_year": 2025,
+      "state_counts": {
+        "MO": 364,
+        "NE": 40,
+        "IA": 54
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -95,
+      "turbine_count": 375,
+      "total_capacity_kw": 848034.0,
+      "min_year": 2003,
+      "max_year": 2024,
+      "state_counts": {
+        "IA": 108,
+        "MO": 267
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -94,
+      "turbine_count": 1,
+      "total_capacity_kw": 0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "MO": 1
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -93,
+      "turbine_count": 178,
+      "total_capacity_kw": 407900.0,
+      "min_year": 2020,
+      "max_year": 2021,
+      "state_counts": {
+        "MO": 175,
+        "IA": 3
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -92,
+      "turbine_count": 1,
+      "total_capacity_kw": 1500.0,
+      "min_year": 2011,
+      "max_year": 2011,
+      "state_counts": {
+        "IA": 1
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -91,
+      "turbine_count": 60,
+      "total_capacity_kw": 150000.0,
+      "min_year": 2020,
+      "max_year": 2020,
+      "state_counts": {
+        "IL": 60
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -90,
+      "turbine_count": 594,
+      "total_capacity_kw": 1476710.0,
+      "min_year": 2009,
+      "max_year": 2025,
+      "state_counts": {
+        "IL": 594
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -89,
+      "turbine_count": 998,
+      "total_capacity_kw": 2341320.0,
+      "min_year": 2007,
+      "max_year": 2025,
+      "state_counts": {
+        "IL": 998
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -88,
+      "turbine_count": 1324,
+      "total_capacity_kw": 2535770.0,
+      "min_year": 2008,
+      "max_year": 2025,
+      "state_counts": {
+        "IN": 1020,
+        "IL": 304
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -87,
+      "turbine_count": 286,
+      "total_capacity_kw": 745750.0,
+      "min_year": 2009,
+      "max_year": 2023,
+      "state_counts": {
+        "IN": 286
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -86,
+      "turbine_count": 365,
+      "total_capacity_kw": 671240.0,
+      "min_year": 2012,
+      "max_year": 2021,
+      "state_counts": {
+        "IN": 365
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -85,
+      "turbine_count": 229,
+      "total_capacity_kw": 448950.0,
+      "min_year": 2010,
+      "max_year": 2025,
+      "state_counts": {
+        "IN": 87,
+        "OH": 142
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -84,
+      "turbine_count": 116,
+      "total_capacity_kw": 321200.0,
+      "min_year": 2009,
+      "max_year": 2021,
+      "state_counts": {
+        "OH": 116
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -83,
+      "turbine_count": 1,
+      "total_capacity_kw": 100.0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "OH": 1
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -82,
+      "turbine_count": 3,
+      "total_capacity_kw": 100.0,
+      "min_year": 2010,
+      "max_year": 2018,
+      "state_counts": {
+        "OH": 3
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -79,
+      "turbine_count": 283,
+      "total_capacity_kw": 575200.0,
+      "min_year": 2007,
+      "max_year": 2025,
+      "state_counts": {
+        "PA": 283
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -77,
+      "turbine_count": 64,
+      "total_capacity_kw": 128000.0,
+      "min_year": 2006,
+      "max_year": 2009,
+      "state_counts": {
+        "PA": 64
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -75,
+      "turbine_count": 2,
+      "total_capacity_kw": 1500.0,
+      "min_year": 2012,
+      "max_year": 2015,
+      "state_counts": {
+        "NJ": 1,
+        "NY": 1
+      }
+    },
+    {
+      "lat": 40,
+      "lon": -73,
+      "turbine_count": 1,
+      "total_capacity_kw": 100.0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "NY": 1
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -111,
+      "turbine_count": 145,
+      "total_capacity_kw": 281100.0,
+      "min_year": 2003,
+      "max_year": 2008,
+      "state_counts": {
+        "WY": 145
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -108,
+      "turbine_count": 1,
+      "total_capacity_kw": 100.0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "WY": 1
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -107,
+      "turbine_count": 291,
+      "total_capacity_kw": 832100.0,
+      "min_year": 2008,
+      "max_year": 2025,
+      "state_counts": {
+        "WY": 291
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -106,
+      "turbine_count": 312,
+      "total_capacity_kw": 1035940.0,
+      "min_year": 2008,
+      "max_year": 2025,
+      "state_counts": {
+        "WY": 312
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -105,
+      "turbine_count": 40,
+      "total_capacity_kw": 92460.0,
+      "min_year": 2005,
+      "max_year": 2023,
+      "state_counts": {
+        "WY": 40
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -104,
+      "turbine_count": 16,
+      "total_capacity_kw": 35780.0,
+      "min_year": 2010,
+      "max_year": 2022,
+      "state_counts": {
+        "NE": 13,
+        "CO": 3
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -103,
+      "turbine_count": 4,
+      "total_capacity_kw": 5880.0,
+      "min_year": 2009,
+      "max_year": 2014,
+      "state_counts": {
+        "NE": 1,
+        "CO": 3
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -100,
+      "turbine_count": 93,
+      "total_capacity_kw": 153100.0,
+      "min_year": 2012,
+      "max_year": 2014,
+      "state_counts": {
+        "NE": 93
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -99,
+      "turbine_count": 173,
+      "total_capacity_kw": 292980.0,
+      "min_year": 2010,
+      "max_year": 2022,
+      "state_counts": {
+        "NE": 173
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -98,
+      "turbine_count": 99,
+      "total_capacity_kw": 167850.0,
+      "min_year": 2011,
+      "max_year": 2019,
+      "state_counts": {
+        "NE": 99
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -96,
+      "turbine_count": 109,
+      "total_capacity_kw": 182160.0,
+      "min_year": 2008,
+      "max_year": 2022,
+      "state_counts": {
+        "IA": 109
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -95,
+      "turbine_count": 1060,
+      "total_capacity_kw": 2545836.0,
+      "min_year": 2005,
+      "max_year": 2026,
+      "state_counts": {
+        "IA": 1060
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -94,
+      "turbine_count": 25,
+      "total_capacity_kw": 54100.0,
+      "min_year": 2007,
+      "max_year": 2017,
+      "state_counts": {
+        "IA": 25
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -93,
+      "turbine_count": 435,
+      "total_capacity_kw": 1014240.0,
+      "min_year": 2011,
+      "max_year": 2020,
+      "state_counts": {
+        "IA": 435
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -92,
+      "turbine_count": 3,
+      "total_capacity_kw": 8500.0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "IA": 3
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -91,
+      "turbine_count": 267,
+      "total_capacity_kw": 490580.0,
+      "min_year": 2009,
+      "max_year": 2023,
+      "state_counts": {
+        "IL": 267
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -90,
+      "turbine_count": 644,
+      "total_capacity_kw": 1375335.0,
+      "min_year": 2004,
+      "max_year": 2023,
+      "state_counts": {
+        "IL": 644
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -89,
+      "turbine_count": 653,
+      "total_capacity_kw": 1119400.0,
+      "min_year": 2008,
+      "max_year": 2023,
+      "state_counts": {
+        "IL": 653
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -88,
+      "turbine_count": 22,
+      "total_capacity_kw": 31308.0,
+      "min_year": 2009,
+      "max_year": 2015,
+      "state_counts": {
+        "IL": 21,
+        "IN": 1
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -87,
+      "turbine_count": 2,
+      "total_capacity_kw": 1800.0,
+      "min_year": 2011,
+      "max_year": 2012,
+      "state_counts": {
+        "IN": 2
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -85,
+      "turbine_count": 266,
+      "total_capacity_kw": 595000.0,
+      "min_year": 2010,
+      "max_year": 2025,
+      "state_counts": {
+        "OH": 225,
+        "MI": 41
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -84,
+      "turbine_count": 21,
+      "total_capacity_kw": 24180.0,
+      "min_year": 2003,
+      "max_year": 2023,
+      "state_counts": {
+        "OH": 21
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -83,
+      "turbine_count": 6,
+      "total_capacity_kw": 400.0,
+      "min_year": 2010,
+      "max_year": 2015,
+      "state_counts": {
+        "OH": 6
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -82,
+      "turbine_count": 9,
+      "total_capacity_kw": 5500.0,
+      "min_year": 2006,
+      "max_year": 2012,
+      "state_counts": {
+        "OH": 9
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -81,
+      "turbine_count": 2,
+      "total_capacity_kw": 1000.0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "OH": 2
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -78,
+      "turbine_count": 48,
+      "total_capacity_kw": 142900.0,
+      "min_year": 2012,
+      "max_year": 2019,
+      "state_counts": {
+        "PA": 48
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -77,
+      "turbine_count": 162,
+      "total_capacity_kw": 257400.0,
+      "min_year": 2009,
+      "max_year": 2012,
+      "state_counts": {
+        "PA": 162
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -76,
+      "turbine_count": 55,
+      "total_capacity_kw": 88500.0,
+      "min_year": 2003,
+      "max_year": 2006,
+      "state_counts": {
+        "PA": 55
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -74,
+      "turbine_count": 2,
+      "total_capacity_kw": 5700.0,
+      "min_year": 2015,
+      "max_year": 2015,
+      "state_counts": {
+        "CT": 2
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -73,
+      "turbine_count": 1,
+      "total_capacity_kw": 100.0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "CT": 1
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -72,
+      "turbine_count": 37,
+      "total_capacity_kw": 81985.0,
+      "min_year": 2006,
+      "max_year": 2021,
+      "state_counts": {
+        "RI": 35,
+        "MA": 2
+      }
+    },
+    {
+      "lat": 41,
+      "lon": -71,
+      "turbine_count": 27,
+      "total_capacity_kw": 32970.0,
+      "min_year": 2006,
+      "max_year": 2016,
+      "state_counts": {
+        "MA": 27
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -116,
+      "turbine_count": 104,
+      "total_capacity_kw": 182000.0,
+      "min_year": 2009,
+      "max_year": 2012,
+      "state_counts": {
+        "ID": 104
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -115,
+      "turbine_count": 59,
+      "total_capacity_kw": 88500.0,
+      "min_year": 2005,
+      "max_year": 2011,
+      "state_counts": {
+        "ID": 59
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -114,
+      "turbine_count": 21,
+      "total_capacity_kw": 31500.0,
+      "min_year": 2011,
+      "max_year": 2011,
+      "state_counts": {
+        "ID": 21
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -113,
+      "turbine_count": 62,
+      "total_capacity_kw": 124200.0,
+      "min_year": 2011,
+      "max_year": 2011,
+      "state_counts": {
+        "ID": 62
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -107,
+      "turbine_count": 243,
+      "total_capacity_kw": 704800.0,
+      "min_year": 2009,
+      "max_year": 2021,
+      "state_counts": {
+        "WY": 243
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -106,
+      "turbine_count": 245,
+      "total_capacity_kw": 520650.0,
+      "min_year": 2009,
+      "max_year": 2020,
+      "state_counts": {
+        "WY": 245
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -103,
+      "turbine_count": 1,
+      "total_capacity_kw": 100.0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "NE": 1
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -102,
+      "turbine_count": 1,
+      "total_capacity_kw": 0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "NE": 1
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -100,
+      "turbine_count": 38,
+      "total_capacity_kw": 62400.0,
+      "min_year": 2005,
+      "max_year": 2011,
+      "state_counts": {
+        "NE": 38
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -99,
+      "turbine_count": 329,
+      "total_capacity_kw": 748490.0,
+      "min_year": 2016,
+      "max_year": 2022,
+      "state_counts": {
+        "NE": 329
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -98,
+      "turbine_count": 330,
+      "total_capacity_kw": 909290.0,
+      "min_year": 2009,
+      "max_year": 2022,
+      "state_counts": {
+        "NE": 330
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -97,
+      "turbine_count": 105,
+      "total_capacity_kw": 318150.0,
+      "min_year": 2013,
+      "max_year": 2019,
+      "state_counts": {
+        "NE": 105
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -96,
+      "turbine_count": 964,
+      "total_capacity_kw": 1725820.0,
+      "min_year": 1999,
+      "max_year": 2021,
+      "state_counts": {
+        "IA": 964
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -95,
+      "turbine_count": 666,
+      "total_capacity_kw": 1378870.0,
+      "min_year": 2007,
+      "max_year": 2025,
+      "state_counts": {
+        "IA": 666
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -94,
+      "turbine_count": 766,
+      "total_capacity_kw": 1300922.0,
+      "min_year": 2002,
+      "max_year": 2023,
+      "state_counts": {
+        "IA": 766
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -93,
+      "turbine_count": 230,
+      "total_capacity_kw": 616247.0,
+      "min_year": 2001,
+      "max_year": 2025,
+      "state_counts": {
+        "IA": 230
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -92,
+      "turbine_count": 48,
+      "total_capacity_kw": 121860.0,
+      "min_year": 2010,
+      "max_year": 2022,
+      "state_counts": {
+        "IA": 48
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -91,
+      "turbine_count": 97,
+      "total_capacity_kw": 220400.0,
+      "min_year": 2001,
+      "max_year": 2023,
+      "state_counts": {
+        "WI": 97
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -90,
+      "turbine_count": 68,
+      "total_capacity_kw": 100600.0,
+      "min_year": 2009,
+      "max_year": 2010,
+      "state_counts": {
+        "WI": 1,
+        "IL": 67
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -89,
+      "turbine_count": 1,
+      "total_capacity_kw": 500.0,
+      "min_year": 2009,
+      "max_year": 2009,
+      "state_counts": {
+        "IL": 1
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -88,
+      "turbine_count": 2,
+      "total_capacity_kw": 3000.0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "WI": 2
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -86,
+      "turbine_count": 1,
+      "total_capacity_kw": 0,
+      "min_year": null,
+      "max_year": null,
+      "state_counts": {
+        "MI": 1
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -85,
+      "turbine_count": 19,
+      "total_capacity_kw": 53580.0,
+      "min_year": 2021,
+      "max_year": 2021,
+      "state_counts": {
+        "MI": 19
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -84,
+      "turbine_count": 2,
+      "total_capacity_kw": 0,
+      "min_year": 2019,
+      "max_year": 2019,
+      "state_counts": {
+        "MI": 2
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -80,
+      "turbine_count": 103,
+      "total_capacity_kw": 313700.0,
+      "min_year": 2015,
+      "max_year": 2023,
+      "state_counts": {
+        "NY": 103
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -79,
+      "turbine_count": 372,
+      "total_capacity_kw": 468335.0,
+      "min_year": 2007,
+      "max_year": 2017,
+      "state_counts": {
+        "NY": 372
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -78,
+      "turbine_count": 206,
+      "total_capacity_kw": 546350.0,
+      "min_year": 2009,
+      "max_year": 2025,
+      "state_counts": {
+        "NY": 206
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -77,
+      "turbine_count": 3,
+      "total_capacity_kw": 3300.0,
+      "min_year": 2011,
+      "max_year": 2016,
+      "state_counts": {
+        "NY": 3
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -76,
+      "turbine_count": 74,
+      "total_capacity_kw": 181850.0,
+      "min_year": 2000,
+      "max_year": 2023,
+      "state_counts": {
+        "NY": 74
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -75,
+      "turbine_count": 3,
+      "total_capacity_kw": 0,
+      "min_year": 2011,
+      "max_year": 2017,
+      "state_counts": {
+        "NY": 3
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -74,
+      "turbine_count": 34,
+      "total_capacity_kw": 51700.0,
+      "min_year": 2007,
+      "max_year": 2019,
+      "state_counts": {
+        "MA": 34
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -73,
+      "turbine_count": 31,
+      "total_capacity_kw": 43550.0,
+      "min_year": 1997,
+      "max_year": 2019,
+      "state_counts": {
+        "VT": 26,
+        "MA": 5
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -72,
+      "turbine_count": 12,
+      "total_capacity_kw": 12300.0,
+      "min_year": 2005,
+      "max_year": 2011,
+      "state_counts": {
+        "MA": 12
+      }
+    },
+    {
+      "lat": 42,
+      "lon": -71,
+      "turbine_count": 11,
+      "total_capacity_kw": 15800.0,
+      "min_year": 2006,
+      "max_year": 2014,
+      "state_counts": {
+        "MA": 11
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -116,
+      "turbine_count": 80,
+      "total_capacity_kw": 180000.0,
+      "min_year": 2009,
+      "max_year": 2012,
+      "state_counts": {
+        "ID": 80
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -113,
+      "turbine_count": 27,
+      "total_capacity_kw": 91800.0,
+      "min_year": 2024,
+      "max_year": 2024,
+      "state_counts": {
+        "ID": 27
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -112,
+      "turbine_count": 235,
+      "total_capacity_kw": 434300.0,
+      "min_year": 2005,
+      "max_year": 2024,
+      "state_counts": {
+        "ID": 235
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -107,
+      "turbine_count": 52,
+      "total_capacity_kw": 145340.0,
+      "min_year": 2009,
+      "max_year": 2024,
+      "state_counts": {
+        "WY": 52
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -106,
+      "turbine_count": 369,
+      "total_capacity_kw": 1018200.0,
+      "min_year": 2008,
+      "max_year": 2025,
+      "state_counts": {
+        "WY": 369
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -101,
+      "turbine_count": 1,
+      "total_capacity_kw": 750.0,
+      "min_year": 2003,
+      "max_year": 2003,
+      "state_counts": {
+        "SD": 1
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -100,
+      "turbine_count": 2,
+      "total_capacity_kw": 2600.0,
+      "min_year": 2001,
+      "max_year": 2001,
+      "state_counts": {
+        "SD": 2
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -99,
+      "turbine_count": 241,
+      "total_capacity_kw": 517450.0,
+      "min_year": 2009,
+      "max_year": 2020,
+      "state_counts": {
+        "SD": 241
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -98,
+      "turbine_count": 2,
+      "total_capacity_kw": 7600.0,
+      "min_year": 2020,
+      "max_year": 2020,
+      "state_counts": {
+        "SD": 2
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -97,
+      "turbine_count": 245,
+      "total_capacity_kw": 468415.0,
+      "min_year": 2001,
+      "max_year": 2023,
+      "state_counts": {
+        "MN": 245
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -96,
+      "turbine_count": 1112,
+      "total_capacity_kw": 2279017.0,
+      "min_year": 1992,
+      "max_year": 2023,
+      "state_counts": {
+        "IA": 581,
+        "MN": 531
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -95,
+      "turbine_count": 658,
+      "total_capacity_kw": 1416025.0,
+      "min_year": 1995,
+      "max_year": 2022,
+      "state_counts": {
+        "MN": 334,
+        "IA": 324
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -94,
+      "turbine_count": 849,
+      "total_capacity_kw": 1456884.0,
+      "min_year": 1999,
+      "max_year": 2021,
+      "state_counts": {
+        "IA": 678,
+        "MN": 171
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -93,
+      "turbine_count": 852,
+      "total_capacity_kw": 1618800.0,
+      "min_year": 2002,
+      "max_year": 2023,
+      "state_counts": {
+        "IA": 458,
+        "MN": 394
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -92,
+      "turbine_count": 3,
+      "total_capacity_kw": 6600.0,
+      "min_year": 2011,
+      "max_year": 2011,
+      "state_counts": {
+        "MN": 2,
+        "IA": 1
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -91,
+      "turbine_count": 2,
+      "total_capacity_kw": 5000.0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "WI": 2
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -90,
+      "turbine_count": 96,
+      "total_capacity_kw": 171900.0,
+      "min_year": 2011,
+      "max_year": 2012,
+      "state_counts": {
+        "WI": 96
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -89,
+      "turbine_count": 251,
+      "total_capacity_kw": 395850.0,
+      "min_year": 2008,
+      "max_year": 2009,
+      "state_counts": {
+        "WI": 251
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -88,
+      "turbine_count": 4,
+      "total_capacity_kw": 200.0,
+      "min_year": 2004,
+      "max_year": 2012,
+      "state_counts": {
+        "WI": 4
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -87,
+      "turbine_count": 56,
+      "total_capacity_kw": 100800.0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "MI": 56
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -85,
+      "turbine_count": 666,
+      "total_capacity_kw": 1623060.0,
+      "min_year": 2011,
+      "max_year": 2023,
+      "state_counts": {
+        "MI": 666
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -84,
+      "turbine_count": 596,
+      "total_capacity_kw": 1126430.0,
+      "min_year": 2008,
+      "max_year": 2020,
+      "state_counts": {
+        "MI": 596
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -83,
+      "turbine_count": 265,
+      "total_capacity_kw": 551700.0,
+      "min_year": 2008,
+      "max_year": 2023,
+      "state_counts": {
+        "MI": 265
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -79,
+      "turbine_count": 8,
+      "total_capacity_kw": 0,
+      "min_year": 2017,
+      "max_year": 2019,
+      "state_counts": {
+        "NY": 8
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -78,
+      "turbine_count": 2,
+      "total_capacity_kw": 1100.0,
+      "min_year": 2002,
+      "max_year": 2012,
+      "state_counts": {
+        "NY": 2
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -77,
+      "turbine_count": 1,
+      "total_capacity_kw": 100.0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "NY": 1
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -76,
+      "turbine_count": 286,
+      "total_capacity_kw": 586975.0,
+      "min_year": 2001,
+      "max_year": 2023,
+      "state_counts": {
+        "NY": 286
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -75,
+      "turbine_count": 37,
+      "total_capacity_kw": 74000.0,
+      "min_year": 2011,
+      "max_year": 2011,
+      "state_counts": {
+        "NY": 37
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -73,
+      "turbine_count": 21,
+      "total_capacity_kw": 52800.0,
+      "min_year": 2008,
+      "max_year": 2019,
+      "state_counts": {
+        "NH": 21
+      }
+    },
+    {
+      "lat": 43,
+      "lon": -72,
+      "turbine_count": 24,
+      "total_capacity_kw": 48000.0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "NH": 24
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -123,
+      "turbine_count": 1,
+      "total_capacity_kw": 250.0,
+      "min_year": 2011,
+      "max_year": 2011,
+      "state_counts": {
+        "OR": 1
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -118,
+      "turbine_count": 31,
+      "total_capacity_kw": 53000.0,
+      "min_year": 2011,
+      "max_year": 2017,
+      "state_counts": {
+        "OR": 31
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -104,
+      "turbine_count": 38,
+      "total_capacity_kw": 106400.0,
+      "min_year": 2020,
+      "max_year": 2020,
+      "state_counts": {
+        "SD": 38
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -103,
+      "turbine_count": 1,
+      "total_capacity_kw": 0,
+      "min_year": null,
+      "max_year": null,
+      "state_counts": {
+        "SD": 1
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -100,
+      "turbine_count": 199,
+      "total_capacity_kw": 510320.0,
+      "min_year": 2003,
+      "max_year": 2023,
+      "state_counts": {
+        "SD": 199
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -99,
+      "turbine_count": 88,
+      "total_capacity_kw": 224300.0,
+      "min_year": 2009,
+      "max_year": 2023,
+      "state_counts": {
+        "SD": 88
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -98,
+      "turbine_count": 15,
+      "total_capacity_kw": 20674.0,
+      "min_year": 2001,
+      "max_year": 2014,
+      "state_counts": {
+        "SD": 15
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -97,
+      "turbine_count": 1295,
+      "total_capacity_kw": 2473950.0,
+      "min_year": 1998,
+      "max_year": 2023,
+      "state_counts": {
+        "MN": 845,
+        "SD": 450
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -96,
+      "turbine_count": 52,
+      "total_capacity_kw": 122100.0,
+      "min_year": 2005,
+      "max_year": 2023,
+      "state_counts": {
+        "MN": 52
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -95,
+      "turbine_count": 15,
+      "total_capacity_kw": 20520.0,
+      "min_year": 2010,
+      "max_year": 2011,
+      "state_counts": {
+        "MN": 15
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -94,
+      "turbine_count": 7,
+      "total_capacity_kw": 7880.0,
+      "min_year": 2004,
+      "max_year": 2011,
+      "state_counts": {
+        "MN": 7
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -93,
+      "turbine_count": 2,
+      "total_capacity_kw": 1850.0,
+      "min_year": 2002,
+      "max_year": 2003,
+      "state_counts": {
+        "MN": 2
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -92,
+      "turbine_count": 1,
+      "total_capacity_kw": 750.0,
+      "min_year": 2011,
+      "max_year": 2011,
+      "state_counts": {
+        "MN": 1
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -90,
+      "turbine_count": 1,
+      "total_capacity_kw": 100.0,
+      "min_year": 2009,
+      "max_year": 2009,
+      "state_counts": {
+        "WI": 1
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -88,
+      "turbine_count": 26,
+      "total_capacity_kw": 31220.0,
+      "min_year": 1999,
+      "max_year": 2023,
+      "state_counts": {
+        "WI": 26
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -86,
+      "turbine_count": 29,
+      "total_capacity_kw": 60600.0,
+      "min_year": 2008,
+      "max_year": 2011,
+      "state_counts": {
+        "MI": 29
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -83,
+      "turbine_count": 3,
+      "total_capacity_kw": 6200.0,
+      "min_year": 2017,
+      "max_year": 2017,
+      "state_counts": {
+        "MI": 3
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -75,
+      "turbine_count": 139,
+      "total_capacity_kw": 230700.0,
+      "min_year": 2008,
+      "max_year": 2016,
+      "state_counts": {
+        "NY": 139
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -74,
+      "turbine_count": 233,
+      "total_capacity_kw": 458100.0,
+      "min_year": 1997,
+      "max_year": 2013,
+      "state_counts": {
+        "VT": 8,
+        "NY": 225
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -73,
+      "turbine_count": 39,
+      "total_capacity_kw": 103200.0,
+      "min_year": 2009,
+      "max_year": 2012,
+      "state_counts": {
+        "VT": 39
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -72,
+      "turbine_count": 39,
+      "total_capacity_kw": 113350.0,
+      "min_year": 2009,
+      "max_year": 2015,
+      "state_counts": {
+        "NH": 39
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -71,
+      "turbine_count": 59,
+      "total_capacity_kw": 142800.0,
+      "min_year": 2011,
+      "max_year": 2021,
+      "state_counts": {
+        "ME": 59
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -70,
+      "turbine_count": 3,
+      "total_capacity_kw": 4500.0,
+      "min_year": 2008,
+      "max_year": 2008,
+      "state_counts": {
+        "ME": 3
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -69,
+      "turbine_count": 71,
+      "total_capacity_kw": 191300.0,
+      "min_year": 2009,
+      "max_year": 2022,
+      "state_counts": {
+        "ME": 71
+      }
+    },
+    {
+      "lat": 44,
+      "lon": -68,
+      "turbine_count": 32,
+      "total_capacity_kw": 126000.0,
+      "min_year": 2025,
+      "max_year": 2025,
+      "state_counts": {
+        "ME": 32
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -121,
+      "turbine_count": 1943,
+      "total_capacity_kw": 4118250.0,
+      "min_year": 2001,
+      "max_year": 2022,
+      "state_counts": {
+        "OR": 1342,
+        "WA": 601
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -120,
+      "turbine_count": 372,
+      "total_capacity_kw": 912460.0,
+      "min_year": 2009,
+      "max_year": 2025,
+      "state_counts": {
+        "OR": 372
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -119,
+      "turbine_count": 376,
+      "total_capacity_kw": 368630.0,
+      "min_year": 1998,
+      "max_year": 2022,
+      "state_counts": {
+        "OR": 376
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -118,
+      "turbine_count": 61,
+      "total_capacity_kw": 100650.0,
+      "min_year": 2007,
+      "max_year": 2008,
+      "state_counts": {
+        "OR": 61
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -110,
+      "turbine_count": 133,
+      "total_capacity_kw": 352970.0,
+      "min_year": 2018,
+      "max_year": 2025,
+      "state_counts": {
+        "MT": 133
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -109,
+      "turbine_count": 114,
+      "total_capacity_kw": 239800.0,
+      "min_year": 2021,
+      "max_year": 2021,
+      "state_counts": {
+        "MT": 114
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -101,
+      "turbine_count": 55,
+      "total_capacity_kw": 93500.0,
+      "min_year": 2015,
+      "max_year": 2015,
+      "state_counts": {
+        "SD": 55
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -100,
+      "turbine_count": 46,
+      "total_capacity_kw": 69000.0,
+      "min_year": 2008,
+      "max_year": 2008,
+      "state_counts": {
+        "SD": 46
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -99,
+      "turbine_count": 74,
+      "total_capacity_kw": 111000.0,
+      "min_year": 2008,
+      "max_year": 2008,
+      "state_counts": {
+        "SD": 13,
+        "ND": 61
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -98,
+      "turbine_count": 243,
+      "total_capacity_kw": 736040.0,
+      "min_year": 2010,
+      "max_year": 2022,
+      "state_counts": {
+        "SD": 243
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -97,
+      "turbine_count": 109,
+      "total_capacity_kw": 254030.0,
+      "min_year": 1997,
+      "max_year": 2022,
+      "state_counts": {
+        "MN": 1,
+        "SD": 108
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -96,
+      "turbine_count": 37,
+      "total_capacity_kw": 73300.0,
+      "min_year": 2005,
+      "max_year": 2016,
+      "state_counts": {
+        "MN": 37
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -95,
+      "turbine_count": 30,
+      "total_capacity_kw": 52740.0,
+      "min_year": 2009,
+      "max_year": 2016,
+      "state_counts": {
+        "MN": 30
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -94,
+      "turbine_count": 5,
+      "total_capacity_kw": 1205.0,
+      "min_year": 2001,
+      "max_year": 2020,
+      "state_counts": {
+        "MN": 5
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -93,
+      "turbine_count": 1,
+      "total_capacity_kw": 160.0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "MN": 1
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -87,
+      "turbine_count": 35,
+      "total_capacity_kw": 97000.0,
+      "min_year": 2012,
+      "max_year": 2022,
+      "state_counts": {
+        "MI": 35
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -71,
+      "turbine_count": 46,
+      "total_capacity_kw": 132200.0,
+      "min_year": 2009,
+      "max_year": 2010,
+      "state_counts": {
+        "ME": 46
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -70,
+      "turbine_count": 70,
+      "total_capacity_kw": 243600.0,
+      "min_year": 2016,
+      "max_year": 2025,
+      "state_counts": {
+        "ME": 70
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -69,
+      "turbine_count": 53,
+      "total_capacity_kw": 102900.0,
+      "min_year": 2011,
+      "max_year": 2016,
+      "state_counts": {
+        "ME": 53
+      }
+    },
+    {
+      "lat": 45,
+      "lon": -68,
+      "turbine_count": 55,
+      "total_capacity_kw": 82500.0,
+      "min_year": 2009,
+      "max_year": 2010,
+      "state_counts": {
+        "ME": 55
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -125,
+      "turbine_count": 4,
+      "total_capacity_kw": 6000.0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "WA": 4
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -123,
+      "turbine_count": 38,
+      "total_capacity_kw": 136800.0,
+      "min_year": 2020,
+      "max_year": 2020,
+      "state_counts": {
+        "WA": 38
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -121,
+      "turbine_count": 72,
+      "total_capacity_kw": 111600.0,
+      "min_year": 2006,
+      "max_year": 2010,
+      "state_counts": {
+        "WA": 72
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -120,
+      "turbine_count": 63,
+      "total_capacity_kw": 95900.0,
+      "min_year": 2002,
+      "max_year": 2008,
+      "state_counts": {
+        "WA": 63
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -119,
+      "turbine_count": 433,
+      "total_capacity_kw": 560740.0,
+      "min_year": 2001,
+      "max_year": 2020,
+      "state_counts": {
+        "WA": 429,
+        "OR": 4
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -118,
+      "turbine_count": 369,
+      "total_capacity_kw": 770100.0,
+      "min_year": 2005,
+      "max_year": 2014,
+      "state_counts": {
+        "WA": 369
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -111,
+      "turbine_count": 33,
+      "total_capacity_kw": 19890.0,
+      "min_year": 2005,
+      "max_year": 2018,
+      "state_counts": {
+        "MT": 33
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -110,
+      "turbine_count": 104,
+      "total_capacity_kw": 156000.0,
+      "min_year": 2005,
+      "max_year": 2012,
+      "state_counts": {
+        "MT": 104
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -109,
+      "turbine_count": 1,
+      "total_capacity_kw": 1700.0,
+      "min_year": 2018,
+      "max_year": 2018,
+      "state_counts": {
+        "MT": 1
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -107,
+      "turbine_count": 250,
+      "total_capacity_kw": 686520.0,
+      "min_year": 2022,
+      "max_year": 2024,
+      "state_counts": {
+        "MT": 250
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -106,
+      "turbine_count": 31,
+      "total_capacity_kw": 83700.0,
+      "min_year": 2023,
+      "max_year": 2023,
+      "state_counts": {
+        "MT": 31
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -105,
+      "turbine_count": 20,
+      "total_capacity_kw": 30000.0,
+      "min_year": 2008,
+      "max_year": 2010,
+      "state_counts": {
+        "MT": 20
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -104,
+      "turbine_count": 87,
+      "total_capacity_kw": 228180.0,
+      "min_year": 2010,
+      "max_year": 2025,
+      "state_counts": {
+        "ND": 87
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -103,
+      "turbine_count": 269,
+      "total_capacity_kw": 556260.0,
+      "min_year": 2015,
+      "max_year": 2018,
+      "state_counts": {
+        "ND": 269
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -102,
+      "turbine_count": 194,
+      "total_capacity_kw": 506850.0,
+      "min_year": 2010,
+      "max_year": 2019,
+      "state_counts": {
+        "ND": 194
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -101,
+      "turbine_count": 39,
+      "total_capacity_kw": 96360.0,
+      "min_year": 2017,
+      "max_year": 2019,
+      "state_counts": {
+        "ND": 39
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -100,
+      "turbine_count": 225,
+      "total_capacity_kw": 515680.0,
+      "min_year": 2019,
+      "max_year": 2025,
+      "state_counts": {
+        "ND": 225
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -99,
+      "turbine_count": 124,
+      "total_capacity_kw": 223500.0,
+      "min_year": 2003,
+      "max_year": 2020,
+      "state_counts": {
+        "ND": 124
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -97,
+      "turbine_count": 37,
+      "total_capacity_kw": 52460.0,
+      "min_year": 1999,
+      "max_year": 2018,
+      "state_counts": {
+        "MN": 36,
+        "ND": 1
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -96,
+      "turbine_count": 1,
+      "total_capacity_kw": 2500.0,
+      "min_year": 2007,
+      "max_year": 2007,
+      "state_counts": {
+        "MN": 1
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -69,
+      "turbine_count": 49,
+      "total_capacity_kw": 148200.0,
+      "min_year": 2009,
+      "max_year": 2015,
+      "state_counts": {
+        "ME": 49
+      }
+    },
+    {
+      "lat": 46,
+      "lon": -68,
+      "turbine_count": 28,
+      "total_capacity_kw": 42000.0,
+      "min_year": 2006,
+      "max_year": 2007,
+      "state_counts": {
+        "ME": 28
+      }
+    },
+    {
+      "lat": 47,
+      "lon": -123,
+      "turbine_count": 1,
+      "total_capacity_kw": 0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "WA": 1
+      }
+    },
+    {
+      "lat": 47,
+      "lon": -121,
+      "turbine_count": 190,
+      "total_capacity_kw": 356050.0,
+      "min_year": 2006,
+      "max_year": 2012,
+      "state_counts": {
+        "WA": 190
+      }
+    },
+    {
+      "lat": 47,
+      "lon": -118,
+      "turbine_count": 58,
+      "total_capacity_kw": 104400.0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "WA": 58
+      }
+    },
+    {
+      "lat": 47,
+      "lon": -112,
+      "turbine_count": 25,
+      "total_capacity_kw": 48900.0,
+      "min_year": 2006,
+      "max_year": 2016,
+      "state_counts": {
+        "MT": 25
+      }
+    },
+    {
+      "lat": 47,
+      "lon": -111,
+      "turbine_count": 54,
+      "total_capacity_kw": 119900.0,
+      "min_year": 2012,
+      "max_year": 2020,
+      "state_counts": {
+        "MT": 54
+      }
+    },
+    {
+      "lat": 47,
+      "lon": -102,
+      "turbine_count": 267,
+      "total_capacity_kw": 619360.0,
+      "min_year": 2006,
+      "max_year": 2024,
+      "state_counts": {
+        "ND": 267
+      }
+    },
+    {
+      "lat": 47,
+      "lon": -101,
+      "turbine_count": 159,
+      "total_capacity_kw": 304250.0,
+      "min_year": 2005,
+      "max_year": 2018,
+      "state_counts": {
+        "ND": 159
+      }
+    },
+    {
+      "lat": 47,
+      "lon": -99,
+      "turbine_count": 103,
+      "total_capacity_kw": 201600.0,
+      "min_year": 2010,
+      "max_year": 2016,
+      "state_counts": {
+        "ND": 103
+      }
+    },
+    {
+      "lat": 47,
+      "lon": -98,
+      "turbine_count": 282,
+      "total_capacity_kw": 426800.0,
+      "min_year": 2008,
+      "max_year": 2010,
+      "state_counts": {
+        "ND": 282
+      }
+    },
+    {
+      "lat": 47,
+      "lon": -97,
+      "turbine_count": 5,
+      "total_capacity_kw": 6080.0,
+      "min_year": 2001,
+      "max_year": 2020,
+      "state_counts": {
+        "MN": 5
+      }
+    },
+    {
+      "lat": 47,
+      "lon": -96,
+      "turbine_count": 1,
+      "total_capacity_kw": 750.0,
+      "min_year": 2018,
+      "max_year": 2018,
+      "state_counts": {
+        "MN": 1
+      }
+    },
+    {
+      "lat": 47,
+      "lon": -93,
+      "turbine_count": 10,
+      "total_capacity_kw": 25000.0,
+      "min_year": 2008,
+      "max_year": 2008,
+      "state_counts": {
+        "MN": 10
+      }
+    },
+    {
+      "lat": 48,
+      "lon": -113,
+      "turbine_count": 266,
+      "total_capacity_kw": 399000.0,
+      "min_year": 2008,
+      "max_year": 2012,
+      "state_counts": {
+        "MT": 266
+      }
+    },
+    {
+      "lat": 48,
+      "lon": -104,
+      "turbine_count": 77,
+      "total_capacity_kw": 310800.0,
+      "min_year": 2017,
+      "max_year": 2021,
+      "state_counts": {
+        "ND": 77
+      }
+    },
+    {
+      "lat": 48,
+      "lon": -103,
+      "turbine_count": 143,
+      "total_capacity_kw": 331240.0,
+      "min_year": 2017,
+      "max_year": 2020,
+      "state_counts": {
+        "ND": 143
+      }
+    },
+    {
+      "lat": 48,
+      "lon": -102,
+      "turbine_count": 3,
+      "total_capacity_kw": 4500.0,
+      "min_year": 2009,
+      "max_year": 2009,
+      "state_counts": {
+        "ND": 3
+      }
+    },
+    {
+      "lat": 48,
+      "lon": -101,
+      "turbine_count": 34,
+      "total_capacity_kw": 46920.0,
+      "min_year": 2006,
+      "max_year": 2009,
+      "state_counts": {
+        "ND": 34
+      }
+    },
+    {
+      "lat": 48,
+      "lon": -100,
+      "turbine_count": 130,
+      "total_capacity_kw": 264060.0,
+      "min_year": 2008,
+      "max_year": 2015,
+      "state_counts": {
+        "ND": 130
+      }
+    },
+    {
+      "lat": 48,
+      "lon": -99,
+      "turbine_count": 134,
+      "total_capacity_kw": 212260.0,
+      "min_year": 2007,
+      "max_year": 2013,
+      "state_counts": {
+        "ND": 134
+      }
+    },
+    {
+      "lat": 48,
+      "lon": -98,
+      "turbine_count": 2,
+      "total_capacity_kw": 1900.0,
+      "min_year": 2002,
+      "max_year": 2012,
+      "state_counts": {
+        "ND": 2
+      }
+    },
+    {
+      "lat": 55,
+      "lon": -161,
+      "turbine_count": 2,
+      "total_capacity_kw": 1000.0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "AK": 2
+      }
+    },
+    {
+      "lat": 57,
+      "lon": -171,
+      "turbine_count": 3,
+      "total_capacity_kw": 675.0,
+      "min_year": 1999,
+      "max_year": 2007,
+      "state_counts": {
+        "AK": 3
+      }
+    },
+    {
+      "lat": 57,
+      "lon": -158,
+      "turbine_count": 1,
+      "total_capacity_kw": 0,
+      "min_year": 2018,
+      "max_year": 2018,
+      "state_counts": {
+        "AK": 1
+      }
+    },
+    {
+      "lat": 57,
+      "lon": -153,
+      "turbine_count": 6,
+      "total_capacity_kw": 9000.0,
+      "min_year": 2009,
+      "max_year": 2012,
+      "state_counts": {
+        "AK": 6
+      }
+    },
+    {
+      "lat": 59,
+      "lon": -164,
+      "turbine_count": 5,
+      "total_capacity_kw": 0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "AK": 5
+      }
+    },
+    {
+      "lat": 59,
+      "lon": -162,
+      "turbine_count": 3,
+      "total_capacity_kw": 300.0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "AK": 3
+      }
+    },
+    {
+      "lat": 59,
+      "lon": -155,
+      "turbine_count": 2,
+      "total_capacity_kw": 0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "AK": 2
+      }
+    },
+    {
+      "lat": 60,
+      "lon": -166,
+      "turbine_count": 4,
+      "total_capacity_kw": 400.0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "AK": 4
+      }
+    },
+    {
+      "lat": 60,
+      "lon": -163,
+      "turbine_count": 10,
+      "total_capacity_kw": 775.0,
+      "min_year": 2006,
+      "max_year": 2021,
+      "state_counts": {
+        "AK": 10
+      }
+    },
+    {
+      "lat": 60,
+      "lon": -162,
+      "turbine_count": 5,
+      "total_capacity_kw": 900.0,
+      "min_year": 2012,
+      "max_year": 2018,
+      "state_counts": {
+        "AK": 5
+      }
+    },
+    {
+      "lat": 60,
+      "lon": -150,
+      "turbine_count": 1,
+      "total_capacity_kw": 1500.0,
+      "min_year": 2001,
+      "max_year": 2001,
+      "state_counts": {
+        "AK": 1
+      }
+    },
+    {
+      "lat": 61,
+      "lon": -167,
+      "turbine_count": 3,
+      "total_capacity_kw": 300.0,
+      "min_year": 2008,
+      "max_year": 2008,
+      "state_counts": {
+        "AK": 3
+      }
+    },
+    {
+      "lat": 61,
+      "lon": -166,
+      "turbine_count": 4,
+      "total_capacity_kw": 400.0,
+      "min_year": 2009,
+      "max_year": 2009,
+      "state_counts": {
+        "AK": 4
+      }
+    },
+    {
+      "lat": 61,
+      "lon": -151,
+      "turbine_count": 11,
+      "total_capacity_kw": 17600.0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "AK": 11
+      }
+    },
+    {
+      "lat": 62,
+      "lon": -165,
+      "turbine_count": 6,
+      "total_capacity_kw": 400.0,
+      "min_year": 2011,
+      "max_year": 2014,
+      "state_counts": {
+        "AK": 6
+      }
+    },
+    {
+      "lat": 62,
+      "lon": -164,
+      "turbine_count": 1,
+      "total_capacity_kw": 900.0,
+      "min_year": 2019,
+      "max_year": 2019,
+      "state_counts": {
+        "AK": 1
+      }
+    },
+    {
+      "lat": 63,
+      "lon": -172,
+      "turbine_count": 3,
+      "total_capacity_kw": 300.0,
+      "min_year": 2010,
+      "max_year": 2010,
+      "state_counts": {
+        "AK": 3
+      }
+    },
+    {
+      "lat": 63,
+      "lon": -171,
+      "turbine_count": 2,
+      "total_capacity_kw": 200.0,
+      "min_year": 2008,
+      "max_year": 2008,
+      "state_counts": {
+        "AK": 2
+      }
+    },
+    {
+      "lat": 63,
+      "lon": -161,
+      "turbine_count": 6,
+      "total_capacity_kw": 600.0,
+      "min_year": 2009,
+      "max_year": 2009,
+      "state_counts": {
+        "AK": 6
+      }
+    },
+    {
+      "lat": 64,
+      "lon": -166,
+      "turbine_count": 17,
+      "total_capacity_kw": 2550.0,
+      "min_year": 2008,
+      "max_year": 2013,
+      "state_counts": {
+        "AK": 17
+      }
+    },
+    {
+      "lat": 64,
+      "lon": -162,
+      "turbine_count": 2,
+      "total_capacity_kw": 200.0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "AK": 2
+      }
+    },
+    {
+      "lat": 64,
+      "lon": -149,
+      "turbine_count": 12,
+      "total_capacity_kw": 24600.0,
+      "min_year": 2012,
+      "max_year": 2012,
+      "state_counts": {
+        "AK": 12
+      }
+    },
+    {
+      "lat": 64,
+      "lon": -146,
+      "turbine_count": 3,
+      "total_capacity_kw": 1900.0,
+      "min_year": 2009,
+      "max_year": 2013,
+      "state_counts": {
+        "AK": 3
+      }
+    },
+    {
+      "lat": 65,
+      "lon": -169,
+      "turbine_count": 2,
+      "total_capacity_kw": 100.0,
+      "min_year": 2000,
+      "max_year": 2000,
+      "state_counts": {
+        "AK": 2
+      }
+    },
+    {
+      "lat": 65,
+      "lon": -168,
+      "turbine_count": 1,
+      "total_capacity_kw": 225.0,
+      "min_year": 2008,
+      "max_year": 2008,
+      "state_counts": {
+        "AK": 1
+      }
+    },
+    {
+      "lat": 65,
+      "lon": -162,
+      "turbine_count": 2,
+      "total_capacity_kw": 0,
+      "min_year": 2015,
+      "max_year": 2015,
+      "state_counts": {
+        "AK": 2
+      }
+    },
+    {
+      "lat": 66,
+      "lon": -167,
+      "turbine_count": 1,
+      "total_capacity_kw": 0,
+      "min_year": 2015,
+      "max_year": 2015,
+      "state_counts": {
+        "AK": 1
+      }
+    },
+    {
+      "lat": 66,
+      "lon": -163,
+      "turbine_count": 20,
+      "total_capacity_kw": 2865.0,
+      "min_year": 1997,
+      "max_year": 2015,
+      "state_counts": {
+        "AK": 20
+      }
+    },
+    {
+      "lat": 66,
+      "lon": -161,
+      "turbine_count": 4,
+      "total_capacity_kw": 260.0,
+      "min_year": 2004,
+      "max_year": 2004,
+      "state_counts": {
+        "AK": 4
+      }
+    },
+    {
+      "lat": 70,
+      "lon": -149,
+      "turbine_count": 2,
+      "total_capacity_kw": 0,
+      "min_year": 2023,
+      "max_year": 2023,
+      "state_counts": {
+        "AK": 2
+      }
+    }
+  ]
+}
