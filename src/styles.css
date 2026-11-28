@@ -1,102 +1,201 @@
+/* ==========================================================================
+   Geo Info Desk — Kiro spatial-workspace design.
+   A disciplined Swiss grid: hairline borders, a cobalt accent, a monospace
+   vocabulary for spatial metadata, and a fixed-viewport map desk.
+   ========================================================================== */
+
 :root {
-  --ink:#263340; --muted:#687887; --faint:#8c99a5; --line:#dce3e9;
-  --bg:#f5f7f9; --surface:#fff; --accent:#2467a5; --accent-soft:#e9f1fa;
-  --coral:#cf674e;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --ink:#141a22; --ink-2:#44505c; --muted:#5f6d79; --faint:#8793a0;
+  --line:#d9dee4; --line-soft:#e8ecf0; --line-strong:#c2cad2;
+  --bg:#eef1f4; --surface:#fff; --panel-soft:#f7f9fb;
+  --accent:#1a44d6; --accent-ink:#1736ab; --accent-soft:#e7ecfd;
+  --coral:#c8603f;
+  --sans:"Inter","Helvetica Neue",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --h-top:48px;
+  font-family:var(--sans);
   color:var(--ink); background:var(--bg); font-synthesis:none;
 }
 *{box-sizing:border-box}
-body{margin:0;min-width:320px}
+html,body{height:100%}
+body{margin:0;min-width:320px;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit}
 button{cursor:pointer}
 a{color:inherit}
-h1,h2,h3,p{margin-top:0}
-.app-shell{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:100vh}
-.sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:#fbfcfd;border-right:1px solid var(--line);padding:18px 10px 14px;z-index:20}
-.brand{display:flex;align-items:center;gap:9px;padding:0 9px 18px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:700;letter-spacing:-.025em}
-.brand small{display:block;margin-top:2px;color:var(--faint);font-size:10px;font-weight:500;letter-spacing:0}
-.brand-mark{height:30px;width:30px;display:grid;place-items:center;border-radius:8px;color:#fff;background:var(--accent);font-size:18px;letter-spacing:-.15em;padding-right:4px}
-.brand-mark span{color:#b6d7f4}
-.sidebar-heading{padding:7px 11px 5px;color:var(--faint);font-size:11px;font-weight:650}
-.nav-list{display:grid;gap:2px}
-.nav-item{border:0;background:transparent;width:100%;min-height:36px;padding:7px 10px;display:flex;align-items:center;gap:9px;border-radius:7px;text-align:left;color:#526273;font-size:12.5px;font-weight:540}
-.nav-item:hover{background:#eef3f7;color:var(--ink)}
-.nav-item.active{background:var(--accent-soft);color:#205d94;font-weight:680}
-.nav-icon{width:15px;flex:none;text-align:center;color:#93a4b4;font-size:18px;line-height:1}
-.nav-item.active .nav-icon{color:var(--accent)}
-.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:12px 9px 1px;color:var(--faint);font-size:10px;display:flex;align-items:center;gap:7px}
-.source-dot,.live-pulse{width:6px;height:6px;border-radius:50%;background:#64ac92;flex:none}
-.main-area{min-width:0}
-.topbar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 27px;background:#fff;border-bottom:1px solid var(--line)}
+h1,h2,h3,p,ol,ul{margin-top:0}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* On data pages the whole document is a fixed-height workspace: no body scroll. */
+body.on-data-view{overflow:hidden}
+
+/* ---------------------------------------------------------------- Shell -- */
+.app-shell{display:grid;grid-template-columns:260px minmax(0,1fr);height:100vh}
+
+/* ----------------------------------------------------------- Left rail -- */
+.sidebar{position:relative;height:100vh;display:flex;flex-direction:column;background:var(--surface);border-right:1px solid var(--line-strong);z-index:20;overflow:hidden}
+.brand{display:flex;align-items:center;gap:11px;height:var(--h-top);padding:0 18px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);flex:none}
+.brand-mark{position:relative;width:22px;height:22px;flex:none;border:1.5px solid var(--ink)}
+.brand-mark::before{content:"";position:absolute;inset:4px;border-left:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent)}
+.brand-text{display:flex;flex-direction:column;line-height:1.1}
+.brand-text strong{font-size:13.5px;font-weight:650;letter-spacing:-.01em}
+.brand-text small{margin-top:3px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+
+.rail-search{display:flex;align-items:center;gap:9px;padding:11px 16px;border-bottom:1px solid var(--line);flex:none}
+.rail-search input{flex:1;min-width:0;height:30px;border:1px solid var(--line-strong);background:var(--panel-soft);border-radius:4px;padding:0 9px;font-size:12px;outline:0;color:var(--ink)}
+.rail-search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.rail-search span{font-family:var(--mono);font-size:10px;color:var(--faint);white-space:nowrap}
+
+.sidebar-heading{padding:16px 18px 7px;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);flex:none}
+
+.nav-list{display:flex;flex-direction:column;flex:none}
+/* The maps rail is the one that can scroll if the list ever outgrows the rail. */
+#topic-nav{min-height:0;overflow:auto}
+.nav-item{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid var(--line-soft);background:transparent;padding:9px 18px;text-align:left;color:var(--ink-2);text-decoration:none}
+.nav-item:first-child{border-top:0}
+.nav-item:hover{background:var(--panel-soft);color:var(--ink)}
+.nav-item.active{background:var(--accent-soft);box-shadow:inset 3px 0 var(--accent)}
+.nav-item.active .nav-name{color:var(--accent-ink);font-weight:650}
+.nav-item.active .nav-idx{color:var(--accent)}
+.nav-idx{font-family:var(--mono);font-size:10px;color:var(--faint);text-align:center}
+.nav-name{font-size:12.5px;line-height:1.25;min-width:0;letter-spacing:-.005em}
+.nav-type{font-family:var(--mono);font-size:8.5px;letter-spacing:.09em;color:var(--faint);border:1px solid var(--line);border-radius:3px;padding:2px 5px;background:var(--panel-soft)}
+.nav-external .nav-idx{color:var(--accent);font-size:12px}
+.nav-external:hover{background:var(--accent-soft)}
+.nav-external .nav-type{border-color:#c4cdf7;color:var(--accent-ink);background:var(--accent-soft)}
+
+.rail-empty{margin:4px 18px 0;font-size:11px;color:var(--muted)}
+
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:12px 18px;color:var(--faint);font-family:var(--mono);font-size:9px;letter-spacing:.03em;display:flex;align-items:center;gap:8px;flex:none}
+.source-dot{width:6px;height:6px;border-radius:50%;background:#2d78a7;flex:none}
+
+/* --------------------------------------------------------------- Main -- */
+.main-area{min-width:0;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{height:var(--h-top);flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:var(--surface);border-bottom:1px solid var(--line-strong)}
 .topbar-trail{font-size:12px;color:var(--faint)}
-.topbar-trail span{padding:0 8px;color:#b8c2cb}
+.topbar-trail span{padding:0 9px;color:var(--line-strong)}
 .topbar-trail strong{font-weight:650;color:var(--ink)}
-.github-link,.source-link{color:var(--accent);text-decoration:none;font-size:12px;font-weight:600}
+.github-link,.source-link{color:var(--accent);text-decoration:none;font-size:11.5px;font-weight:600}
 .github-link:hover,.source-link:hover{text-decoration:underline}
 .menu-button{display:none}
-.view{display:none;margin:0 auto;max-width:1700px;padding:24px 27px 30px}
-.view.active{display:block}
-.home-head{display:flex;align-items:end;justify-content:space-between;border-bottom:1px solid var(--line);padding:3px 0 17px;margin-bottom:19px}
-.home-head h1{font-size:28px;letter-spacing:-.04em;font-weight:700;margin:0 0 3px}
-.home-head p{font-size:13px;color:var(--muted);margin:0}
-.catalog-count{font-size:12px;color:var(--muted);white-space:nowrap}
-.catalog-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:13px}
-.catalog-toolbar label{font-size:12px;font-weight:650;color:#4f6272}
-.catalog-toolbar input{width:min(335px,100%);height:36px;background:#fff;border:1px solid #cdd7df;border-radius:7px;padding:0 11px;outline:0;font-size:12.5px}
-.catalog-toolbar input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #2467a51c}
-.catalog-toolbar span{font-size:11px;color:var(--muted)}
-.catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.topic-card{min-height:116px;width:100%;border:1px solid var(--line);border-radius:9px;background:#fff;padding:15px 15px;display:flex;align-items:flex-start;gap:10px;text-align:left;color:var(--ink);transition:border-color .14s,background .14s,transform .14s}
-.topic-card:hover{border-color:#91b2d0;background:#fcfdff;transform:translateY(-1px)}
-.topic-symbol{width:27px;height:27px;display:grid;place-items:center;flex:none;background:var(--accent-soft);color:var(--accent);border-radius:7px;font-size:22px;line-height:1}
-.topic-copy{display:flex;flex-direction:column;min-width:0;gap:4px}
-.card-meta{font-size:10px;color:#778798}
-.topic-copy strong{font-size:14px;line-height:1.2;letter-spacing:-.015em}
-.card-desc{font-size:11px;line-height:1.4;color:var(--muted)}
-.card-arrow{margin-left:auto;color:#8ba2b5;font-size:13px}
-.empty-result{font-size:13px;color:var(--muted);padding:20px}
-.data-view{padding-top:18px}
-.view-intro{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:15px}
-.eyebrow{font-size:10px;color:var(--muted);font-weight:600}
-.view-intro h1{font-size:22px;line-height:1.15;letter-spacing:-.03em;margin:4px 0 5px;font-weight:700}
-.view-intro p{font-size:12px;color:var(--muted);line-height:1.45;margin:0;max-width:740px}
-.source-link{white-space:nowrap;padding-bottom:2px}
-.workspace{display:grid;grid-template-columns:278px minmax(0,1fr);gap:10px}
-.control-panel,.map-panel{background:#fff;border:1px solid var(--line);border-radius:9px}
-.control-panel{padding:17px 16px;min-height:620px;height:calc(100vh - 176px);max-height:850px;display:flex;flex-direction:column;overflow:auto}
-.control-panel label{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:650;color:#526575;margin-bottom:6px}
-.control-panel select,.control-panel input[type=search]{width:100%;height:34px;background:#fff;border:1px solid #cfd9e2;border-radius:6px;padding:0 9px;color:var(--ink);font-size:12px;margin-bottom:13px;outline:0}
-.control-panel select:focus,.control-panel input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #2467a51c}
-.control-panel input[type=range]{accent-color:var(--accent);width:100%;margin:6px 0}
-.range-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--faint);margin-bottom:11px}
-.checkbox-label{display:flex!important;justify-content:flex-start!important;align-items:flex-start!important;gap:7px;margin:2px 0 12px!important;line-height:1.35;font-weight:500!important}
-.checkbox-label input{margin:0;accent-color:var(--accent)}
-.divider{height:1px;background:#e8edf1;flex:none;margin:10px 0 14px}
-.stat-label,.list-heading{font-size:10px;font-weight:700;color:#778796}
-.featured-name{font-size:18px;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin:6px 0 13px;overflow-wrap:anywhere}
-.metric-row{display:flex;flex-wrap:wrap;gap:12px 20px;margin-bottom:4px}
-.metric-row>div{min-width:82px;max-width:130px;display:flex;flex-direction:column;gap:2px}
-.metric-row strong{color:var(--accent);font-size:20px;line-height:1.1;letter-spacing:-.025em}
-.metric-row span{font-size:10px;color:var(--muted);line-height:1.25}
-.location-list{overflow:auto;min-height:80px;flex:1;margin-top:7px}
-.location-row{width:100%;border:0;border-bottom:1px solid #edf1f4;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:8px 2px;text-align:left;color:#3b5368;font-size:11px}
-.location-row:hover{background:#f2f7fb;color:var(--accent)}
-.location-row small{color:var(--muted);font-size:10px;text-align:right}
-.panel-note{flex:none;border-top:1px solid #e8edf1;margin:10px 0 0;padding-top:10px;color:var(--muted);font-size:10px;line-height:1.45}
-.map-panel{height:calc(100vh - 176px);min-height:620px;max-height:850px;overflow:hidden;position:relative}
-.map{height:100%;width:100%;background:#e7edf0}
-.map-overlay{position:absolute;top:12px;right:12px;z-index:500;background:#fff;border:1px solid #e5eaf0;box-shadow:0 2px 9px #283d5215;border-radius:6px;padding:7px 9px;display:flex;align-items:center;gap:7px;color:#506574;font-size:10px}
-.overlay-dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+.view{display:none;flex:1;min-height:0}
+.view.active{display:flex}
+
+/* ----------------------------------------------------------- Home view -- */
+/* Home is the only scrolling page: a useful overview, no second map chooser,
+   no live map. The left rail stays the one way to open a map. */
+#home-view{overflow:hidden}
+#home-view.active{display:block;overflow:hidden}
+.home-scroll{height:100%;overflow:auto;padding:30px 32px 40px;max-width:1100px}
+.home-hero{margin-bottom:26px}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink)}
+.home-hero h1{font-size:30px;line-height:1.1;letter-spacing:-.03em;font-weight:700;margin:10px 0 12px;max-width:16ch}
+.home-lede{font-size:14px;line-height:1.55;color:var(--muted);max-width:62ch;margin:0}
+
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.home-panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px 22px}
+.home-panel h2{font-size:15px;letter-spacing:-.01em;margin:0 0 14px}
+
+.home-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:13px}
+.home-steps li{display:flex;align-items:flex-start;gap:12px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.step-n{flex:none;width:22px;height:22px;border-radius:5px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-ink);font-family:var(--mono);font-size:11px;font-weight:700}
+
+/* External Geography Dashboard: clearly a map/tool, clearly external. */
+.home-external{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border-color:#c4cdf7;background:linear-gradient(180deg,#f3f6ff,#fff);transition:border-color .14s,box-shadow .14s,transform .14s}
+.home-external:hover{border-color:var(--accent);box-shadow:0 6px 22px #1a44d618;transform:translateY(-1px)}
+.ext-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ext-tag{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);border:1px solid #c4cdf7;background:var(--accent-soft);border-radius:4px;padding:3px 7px}
+.ext-arrow{font-size:18px;color:var(--accent);line-height:1}
+.home-external p{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 14px;flex:1}
+.ext-url{font-family:var(--mono);font-size:11px;color:var(--accent-ink)}
+.ext-url::before{content:"↗ ";color:var(--accent)}
+
+.home-catalog-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.home-catalog-head h2{margin:0}
+.catalog-count{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.home-legend-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.home-legend-list li{display:flex;align-items:baseline;gap:12px;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.legend-type{flex:none;width:46px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--accent-ink);border:1px solid var(--line);border-radius:3px;padding:3px 0;text-align:center;background:var(--panel-soft)}
+
+/* ------------------------------------------------------- Data workspace -- */
+/* Reference behavior (thegeodashboard): map fills CENTER, info/filters RIGHT,
+   both columns scroll independently, the document itself does not scroll. */
+.data-view{display:none}
+.data-view.active{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100%;min-height:0;background:var(--surface)}
+
+.map-panel{position:relative;min-width:0;min-height:0;border-right:1px solid var(--line-strong);overflow:hidden}
+.map{height:100%;width:100%;background:#e4eaee}
+.map-overlay{position:absolute;top:12px;left:12px;z-index:500;background:rgba(255,255,255,.94);border:1px solid var(--line-strong);border-radius:5px;padding:6px 9px;display:flex;align-items:center;gap:7px;color:var(--ink-2);font-family:var(--mono);font-size:10px;letter-spacing:.02em}
+.overlay-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
 .overlay-dot.orange{background:var(--coral)}
-.method-strip{display:flex;gap:15px;align-items:baseline;border-top:1px solid var(--line);padding:12px 2px 0;margin-top:12px;color:var(--muted);font-size:10px;line-height:1.45}
-.method-strip strong{color:#526575;flex:none}
+.overlay-dot.blue{background:var(--accent)}
+
+.info-panel{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;background:var(--surface)}
+
+.view-intro{padding:16px 18px 14px;border-bottom:1px solid var(--line);flex:none}
+.view-intro .eyebrow{display:block}
+.view-intro h1{font-size:18px;line-height:1.2;letter-spacing:-.02em;margin:6px 0 6px;font-weight:700}
+.view-intro p{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 10px}
+.source-link{white-space:nowrap}
+
+.control-panel{padding:16px 18px;display:flex;flex-direction:column;min-height:0}
+.control-panel label{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:650;color:var(--ink-2);margin-bottom:6px}
+.control-panel select,.control-panel input[type=search]{width:100%;height:34px;background:var(--surface);border:1px solid var(--line-strong);border-radius:4px;padding:0 9px;color:var(--ink);font-size:12px;margin-bottom:13px;outline:0}
+.control-panel select:focus,.control-panel input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.control-panel input[type=range]{accent-color:var(--accent);width:100%;margin:5px 0}
+.range-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--faint);margin-bottom:11px}
+.checkbox-label{display:flex!important;justify-content:flex-start!important;align-items:flex-start!important;gap:8px;margin:2px 0 12px!important;line-height:1.4;font-weight:500!important;color:var(--ink-2)}
+.checkbox-label input{margin:0;accent-color:var(--accent)}
+.divider{height:1px;background:var(--line-soft);flex:none;margin:11px 0 14px}
+.stat-label,.list-heading{font-family:var(--mono);font-size:9.5px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.featured-name{font-size:17px;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin:7px 0 13px;color:var(--ink);overflow-wrap:anywhere}
+.metric-row{display:flex;flex-wrap:wrap;gap:12px 18px;margin-bottom:4px}
+.metric-row>div{min-width:84px;max-width:140px;display:flex;flex-direction:column;gap:3px}
+.metric-row strong{color:var(--accent-ink);font-size:21px;line-height:1.05;letter-spacing:-.025em;font-family:var(--mono);font-weight:650}
+.metric-row span{font-size:10px;color:var(--muted);line-height:1.3}
+
+.location-list{overflow:auto;min-height:60px;flex:1;margin-top:8px}
+.location-row{width:100%;border:0;border-bottom:1px solid var(--line-soft);background:transparent;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:8px 2px;text-align:left;color:var(--ink-2);font-size:11.5px}
+.location-row:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.location-row small{color:var(--muted);font-size:10px;text-align:right;font-family:var(--mono)}
+.panel-note{flex:none;border-top:1px solid var(--line-soft);margin:11px 0 0;padding-top:11px;color:var(--muted);font-size:10px;line-height:1.5}
+
+/* Methods stay discoverable inside the scrollable info panel. */
+.method-strip{flex:none;display:flex;gap:11px;align-items:baseline;border-top:1px solid var(--line-soft);padding:11px 0 0;margin-top:11px;color:var(--muted);font-size:10px;line-height:1.5}
+.method-strip strong{font-family:var(--mono);font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);flex:none}
+
 .map-error,.loading-copy{color:var(--muted);font-size:12px}
-.leaflet-container,.leaflet-popup-content{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.leaflet-container,.leaflet-popup-content{font-family:var(--sans)}
 .leaflet-popup-content{font-size:12px}
-footer{padding:0 27px 20px;color:var(--faint);font-size:10px}
-footer span{margin:0 4px}
+
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
-@media(max-width:1000px){.app-shell{grid-template-columns:184px minmax(0,1fr)}.workspace{grid-template-columns:250px minmax(0,1fr)}.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.view{padding-left:18px;padding-right:18px}.topbar{padding:0 18px}}
-@media(max-width:700px){.app-shell{display:block}.sidebar{position:fixed;left:0;top:0;bottom:0;width:225px;transform:translateX(-100%);transition:transform .2s;box-shadow:8px 0 30px #25374822}.sidebar.open{transform:translateX(0)}.menu-button{display:inline-block;border:0;background:none;font-size:18px;color:var(--ink);margin-right:9px}.topbar{justify-content:flex-start}.github-link{margin-left:auto}.view{padding:16px}.catalog-grid{grid-template-columns:1fr}.workspace{grid-template-columns:1fr}.control-panel{height:auto;min-height:0;max-height:none}.location-list{max-height:180px;flex:none}.map-panel{height:440px;min-height:440px}.view-intro{display:block}.source-link{display:inline-block;margin-top:9px}.catalog-toolbar{flex-wrap:wrap}.method-strip{display:block}footer{padding-left:16px}}
+
+/* ----------------------------------------------------------- Responsive -- */
+/* 1280x720 and 1440x900 are the primary targets; both fall inside this range. */
+@media(max-width:1200px){
+  .app-shell{grid-template-columns:230px minmax(0,1fr)}
+  .data-view.active{grid-template-columns:minmax(0,1fr) 308px}
+}
+
+/* Narrow fallback: stack the rail off-canvas, let data pages scroll normally. */
+@media(max-width:860px){
+  body.on-data-view{overflow:auto}
+  .app-shell{display:block;height:auto}
+  .main-area{height:auto;min-height:100vh;overflow:visible}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:260px;height:100vh;transform:translateX(-100%);transition:transform .2s;box-shadow:8px 0 30px #14203022}
+  .sidebar.open{transform:translateX(0)}
+  .menu-button{display:inline-block;border:0;background:none;font-size:18px;color:var(--ink);margin-right:10px}
+  .topbar{justify-content:flex-start}
+  .github-link{margin-left:auto}
+  .home-scroll{height:auto;padding:20px 16px 32px}
+  .home-hero h1{font-size:24px}
+  .home-grid{grid-template-columns:1fr}
+  .view{min-height:0}
+  .view.active{display:block}
+  .data-view.active{display:block;height:auto}
+  .map-panel{height:62vh;min-height:360px;border-right:0;border-bottom:1px solid var(--line-strong)}
+  .info-panel{overflow:visible}
+  .location-list{max-height:260px;flex:none}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}

@@ -19,50 +19,28 @@ const views = {
   travel: $('#travel-view'), tornado: $('#tornado-view'), wind: $('#wind-view'),
 };
 const titles = {
-  home: 'All maps', places: 'Repeated place names', quakes: 'Recent earthquakes', football: 'SEC player hometowns',
-  nearest: 'Nearest FBS / P4 program', territory: 'Weekly territory map', solar: 'Solar noon shift',
+  home: 'Atlas overview', places: 'Repeated place names', quakes: 'Recent earthquakes', football: 'SEC player hometowns',
+  nearest: 'Nearest FBS / P4 program', territory: 'Football territory map', solar: 'Solar noon offset',
   travel: 'College football travel', tornado: 'Tornado reports', wind: 'Wind turbine grid',
 };
 const tiles = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 let placesMap, quakesMap, placeLayer, quakeLayer, placeData = [], quakeData = [];
 let footballMap, footballLayer, footballData = [];
-let overviewMap;
 
-function initOverview() {
-  overviewMap = createMap($('#overview-map'), [38, -96], 4, { preferCanvas: true });
-  if (!overviewMap) return;
-  const layer = L.featureGroup().addTo(overviewMap);
-  fetch('./public/data/sec_hometowns_2025.json')
-    .then(response => { if (!response.ok) throw Error(`HTTP ${response.status}`); return response.json(); })
-    .then(data => {
-      const team = data.teams.find(item => item.school === 'Florida');
-      if (!team) throw Error('Florida roster not found');
-      let mapped = 0;
-      team.locations.filter(item => item.country === 'USA').forEach(item => {
-        mapped += item.players;
-        const point = L.circleMarker([item.lat, item.lon], {
-          radius: Math.min(11, 3.5 + Math.sqrt(item.players) * 1.6),
-          color: '#fff', weight: 1.5, fillColor: '#2855bf', fillOpacity: .84,
-        }).addTo(layer);
-        point.bindPopup(`${item.city}, ${item.state}: ${item.players} ${item.players === 1 ? 'player' : 'players'}`);
-      });
-      L.circleMarker([team.lat, team.lon], {
-        radius: 9, color: '#fff', weight: 2, fillColor: '#162e65', fillOpacity: 1,
-      }).addTo(layer).bindPopup(`${team.school} · ${team.venue}`);
-      $('#overview-mapped').textContent = mapped.toLocaleString();
-      $('#overview-locations').textContent = team.locations.filter(item => item.country === 'USA').length.toLocaleString();
-    })
-    .catch(error => { $('#overview-map').textContent = `Map preview could not load: ${error.message}`; });
-}
+// Track every created map so a viewport resize can re-measure the active one.
+const liveMaps = new Set();
 
 function createMap(element, center = [39, -98], zoom = 4, options = {}) {
   if (!window.L) {
     element.innerHTML = '<p class="map-error">The map library could not load. Check your connection.</p>';
     return null;
   }
-  const map = L.map(element, { zoomControl: false, scrollWheelZoom: false, preferCanvas: !!options.preferCanvas }).setView(center, zoom);
+  // scrollWheelZoom is on so the wheel zooms the center map rather than scrolling
+  // the page; the data pages fix the viewport, so there is nothing to scroll past.
+  const map = L.map(element, { zoomControl: false, scrollWheelZoom: true, preferCanvas: !!options.preferCanvas }).setView(center, zoom);
   L.tileLayer(tiles, { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 16 }).addTo(map);
   L.control.zoom({ position: 'bottomright' }).addTo(map);
+  liveMaps.add(map);
   return map;
 }
 
@@ -79,11 +57,9 @@ function show(view) {
   history.replaceState(null, '', `#${key}`);
   $('.sidebar').classList.remove('open');
   $('#menu-button').setAttribute('aria-expanded', 'false');
+  // Data pages are fixed-viewport workspaces; only the home overview scrolls the body.
+  document.body.classList.toggle('on-data-view', key !== 'home');
   window.scrollTo({ top: 0, behavior: 'instant' });
-  if (key === 'home') {
-    if (!overviewMap) initOverview();
-    setTimeout(() => overviewMap?.invalidateSize(), 0);
-  }
   if (key === 'places') {
     if (!placesMap) initPlaces();
     setTimeout(() => placesMap?.invalidateSize(), 0);
@@ -112,16 +88,17 @@ function show(view) {
 }
 
 document.querySelectorAll('[data-view], [data-open]').forEach(button => button.addEventListener('click', () => show(button.dataset.view || button.dataset.open)));
+// The left rail is the single map chooser; the filter narrows that rail only.
 $('#map-search')?.addEventListener('input', event => {
   const query = event.target.value.trim().toLowerCase();
-  const cards = [...document.querySelectorAll('.topic-card')];
+  const items = [...document.querySelectorAll('#topic-nav .nav-item')];
   let visible = 0;
-  cards.forEach(card => {
-    const matches = card.textContent.toLowerCase().includes(query);
-    card.hidden = !matches;
+  items.forEach(item => {
+    const matches = item.textContent.toLowerCase().includes(query);
+    item.hidden = !matches;
     if (matches) visible++;
   });
-  $('#map-search-count').textContent = `${visible} ${visible === 1 ? 'result' : 'results'}`;
+  $('#map-search-count').textContent = `${visible} ${visible === 1 ? 'map' : 'maps'}`;
   $('#map-search-empty').hidden = visible !== 0;
 });
 $('#menu-button').addEventListener('click', () => {
@@ -129,6 +106,17 @@ $('#menu-button').addEventListener('click', () => {
   $('#menu-button').setAttribute('aria-expanded', String(open));
 });
 window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+// Re-measure the active map when the viewport changes so the center fill stays exact.
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    for (const map of liveMaps) {
+      if (map._container && map._container.offsetParent !== null) map.invalidateSize();
+    }
+  }, 150);
+});
 
 function makeRow(main, detail, onClick) {
   const row = document.createElement('button');

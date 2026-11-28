@@ -3,121 +3,171 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f7f9">
-  <meta name="description" content="An atlas of public US geographic data">
-  <title>Geo Info Desk · US map workspace</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="A spatial workspace for public US geographic data: nine documented maps plus an external Geography Dashboard.">
+  <title>Geo Info Desk · spatial workspace for US public data</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="./src/styles.css">
-  <link rel="stylesheet" href="./src/desk-theme.css">
+  <link rel="stylesheet" href="./src/styles.css?v=kiro-redesign-1">
+  <link rel="stylesheet" href="./src/desk-theme.css?v=kiro-redesign-1">
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar" aria-label="Topic navigation">
-      <a class="brand" href="#home" aria-label="Geo Info Desk home"><span class="brand-mark">G</span><span>Geo Info Desk<small>Map workspace</small></span></a>
-      <div class="sidebar-heading">Maps</div>
-      <nav class="nav-list" id="topic-nav">
-        <button class="nav-item active" data-view="home"><span class="nav-icon" aria-hidden="true">⌗</span><span>All maps</span></button>
-        <button class="nav-item" data-view="places"><span class="nav-icon" aria-hidden="true">◦</span><span>Place names</span></button>
-        <button class="nav-item" data-view="quakes"><span class="nav-icon" aria-hidden="true">◦</span><span>Earthquakes</span></button>
-        <button class="nav-item" data-view="football"><span class="nav-icon" aria-hidden="true">◦</span><span>Hometowns</span></button>
-        <button class="nav-item" data-view="nearest"><span class="nav-icon" aria-hidden="true">◦</span><span>Nearest teams</span></button>
-        <button class="nav-item" data-view="territory"><span class="nav-icon" aria-hidden="true">◦</span><span>Territory</span></button>
-        <button class="nav-item" data-view="travel"><span class="nav-icon" aria-hidden="true">◦</span><span>Travel</span></button>
-        <button class="nav-item" data-view="solar"><span class="nav-icon" aria-hidden="true">◦</span><span>Solar noon</span></button>
-        <button class="nav-item" data-view="tornado"><span class="nav-icon" aria-hidden="true">◦</span><span>Tornadoes</span></button>
-        <button class="nav-item" data-view="wind"><span class="nav-icon" aria-hidden="true">◦</span><span>Wind grid</span></button>
-        </nav>
+    <aside class="sidebar" aria-label="Map navigation">
+      <a class="brand" href="#home" aria-label="Geo Info Desk home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text"><strong>Geo Info Desk</strong><small>US public-data atlas</small></span>
+      </a>
 
-      <div class="sidebar-bottom"><div class="source-dot"></div><span>Public data · documented methods</span></div>
+      <div class="rail-search">
+        <label for="map-search" class="visually-hidden">Filter maps</label>
+        <input id="map-search" type="search" placeholder="Filter maps" autocomplete="off" aria-describedby="map-search-count">
+        <span id="map-search-count" aria-live="polite">9 maps</span>
+      </div>
+
+      <div class="sidebar-heading">Overview</div>
+      <nav class="nav-list" id="home-nav" aria-label="Overview">
+        <button class="nav-item nav-home active" data-view="home">
+          <span class="nav-idx" aria-hidden="true">00</span>
+          <span class="nav-name">Atlas overview</span>
+          <span class="nav-type" aria-hidden="true">HOME</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-heading">Maps</div>
+      <nav class="nav-list" id="topic-nav" aria-label="Internal maps">
+        <button class="nav-item" data-view="places">
+          <span class="nav-idx" aria-hidden="true">01</span>
+          <span class="nav-name">Repeated place names</span>
+          <span class="nav-type" aria-hidden="true">PT</span>
+        </button>
+        <button class="nav-item" data-view="quakes">
+          <span class="nav-idx" aria-hidden="true">02</span>
+          <span class="nav-name">Recent earthquakes</span>
+          <span class="nav-type" aria-hidden="true">LIVE</span>
+        </button>
+        <button class="nav-item" data-view="football">
+          <span class="nav-idx" aria-hidden="true">03</span>
+          <span class="nav-name">SEC player hometowns</span>
+          <span class="nav-type" aria-hidden="true">PT</span>
+        </button>
+        <button class="nav-item" data-view="nearest">
+          <span class="nav-idx" aria-hidden="true">04</span>
+          <span class="nav-name">Nearest FBS / P4 program</span>
+          <span class="nav-type" aria-hidden="true">POLY</span>
+        </button>
+        <button class="nav-item" data-view="territory">
+          <span class="nav-idx" aria-hidden="true">05</span>
+          <span class="nav-name">Football territory</span>
+          <span class="nav-type" aria-hidden="true">POLY</span>
+        </button>
+        <button class="nav-item" data-view="travel">
+          <span class="nav-idx" aria-hidden="true">06</span>
+          <span class="nav-name">College football travel</span>
+          <span class="nav-type" aria-hidden="true">GEO</span>
+        </button>
+        <button class="nav-item" data-view="solar">
+          <span class="nav-idx" aria-hidden="true">07</span>
+          <span class="nav-name">Solar noon offset</span>
+          <span class="nav-type" aria-hidden="true">POLY</span>
+        </button>
+        <button class="nav-item" data-view="tornado">
+          <span class="nav-idx" aria-hidden="true">08</span>
+          <span class="nav-name">Tornado reports</span>
+          <span class="nav-type" aria-hidden="true">TRK</span>
+        </button>
+        <button class="nav-item" data-view="wind">
+          <span class="nav-idx" aria-hidden="true">09</span>
+          <span class="nav-name">Wind turbine grid</span>
+          <span class="nav-type" aria-hidden="true">RAS</span>
+        </button>
+      </nav>
+      <p id="map-search-empty" class="rail-empty" hidden>No maps match your filter.</p>
+
+      <div class="sidebar-heading">External</div>
+      <nav class="nav-list" id="external-nav" aria-label="External tools">
+        <a class="nav-item nav-external" href="https://thegeodashboard.vercel.app/" target="_blank" rel="noopener noreferrer">
+          <span class="nav-idx" aria-hidden="true">↗</span>
+          <span class="nav-name">Geography Dashboard</span>
+          <span class="nav-type" aria-hidden="true">EXT</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom"><span class="source-dot" aria-hidden="true"></span><span>Public data · documented methods</span></div>
     </aside>
 
     <main class="main-area">
-      <header class="topbar"><button class="menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false">☰</button><span class="topbar-trail">Geo Info Desk <span>/</span> <strong id="page-trail">Overview</strong></span><a class="github-link" href="https://github.com/heimweh17/geo-info-desk" target="_blank" rel="noopener noreferrer">GitHub ↗</a></header>
+      <header class="topbar">
+        <button class="menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false">☰</button>
+        <span class="topbar-trail">Geo Info Desk <span aria-hidden="true">/</span> <strong id="page-trail">Atlas overview</strong></span>
+        <a class="github-link" href="https://github.com/heimweh17/geo-info-desk" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </header>
+
       <section id="home-view" class="view active" aria-labelledby="home-title">
-        <div class="home-head"><div><h1 id="home-title">Maps</h1><p>Explore US geography through public data.</p></div><span class="catalog-count">9 maps</span></div>
-        <div class="catalog-toolbar"><label for="map-search">Find a map</label><input id="map-search" type="search" placeholder="Search topics or sources" autocomplete="off"><span id="map-search-count" aria-live="polite">9 results</span></div>
-        <div class="home-workspace"><div class="home-index"><div class="catalog-grid"><button class="topic-card" data-open="places">
-              <span class="topic-symbol" aria-hidden="true">◦</span>
-              <span class="topic-copy"><span class="card-meta">Census · 2025</span><strong>Repeated place names</strong><span class="card-desc">Find shared city and community names.</span></span>
-              <span class="card-arrow" aria-hidden="true">↗</span>
-            </button>
-          <button class="topic-card" data-open="quakes">
-              <span class="topic-symbol" aria-hidden="true">◦</span>
-              <span class="topic-copy"><span class="card-meta">USGS · Live</span><strong>Recent earthquakes</strong><span class="card-desc">Filter recent USGS events by magnitude.</span></span>
-              <span class="card-arrow" aria-hidden="true">↗</span>
-            </button>
-          <button class="topic-card" data-open="football">
-              <span class="topic-symbol" aria-hidden="true">◦</span>
-              <span class="topic-copy"><span class="card-meta">Football · 2025</span><strong>SEC player hometowns</strong><span class="card-desc">Compare roster hometowns and distances.</span></span>
-              <span class="card-arrow" aria-hidden="true">↗</span>
-            </button>
-          <button class="topic-card" data-open="nearest">
-              <span class="topic-symbol" aria-hidden="true">◦</span>
-              <span class="topic-copy"><span class="card-meta">Football · 2025</span><strong>Nearest FBS / P4 program</strong><span class="card-desc">Find the closest program to each county.</span></span>
-              <span class="card-arrow" aria-hidden="true">↗</span>
-            </button>
-          <button class="topic-card" data-open="territory">
-              <span class="topic-symbol" aria-hidden="true">◦</span>
-              <span class="topic-copy"><span class="card-meta">Football · 2025</span><strong>Football territory map</strong><span class="card-desc">Follow weekly winner-takes-land results.</span></span>
-              <span class="card-arrow" aria-hidden="true">↗</span>
-            </button>
-          <button class="topic-card" data-open="travel">
-              <span class="topic-symbol" aria-hidden="true">◦</span>
-              <span class="topic-copy"><span class="card-meta">Football · 2025</span><strong>College football travel</strong><span class="card-desc">Trace away-game venue routes and miles.</span></span>
-              <span class="card-arrow" aria-hidden="true">↗</span>
-            </button>
-          <button class="topic-card" data-open="solar">
-              <span class="topic-symbol" aria-hidden="true">◦</span>
-              <span class="topic-copy"><span class="card-meta">Census · 2025</span><strong>Solar noon offset</strong><span class="card-desc">Compare sun time with standard clock time.</span></span>
-              <span class="card-arrow" aria-hidden="true">↗</span>
-            </button>
-          <button class="topic-card" data-open="tornado">
-              <span class="topic-symbol" aria-hidden="true">◦</span>
-              <span class="topic-copy"><span class="card-meta">NOAA · 2025</span><strong>Tornado reports</strong><span class="card-desc">Explore reported 2025 tornado locations.</span></span>
-              <span class="card-arrow" aria-hidden="true">↗</span>
-            </button>
-          <button class="topic-card" data-open="wind">
-              <span class="topic-symbol" aria-hidden="true">◦</span>
-              <span class="topic-copy"><span class="card-meta">USGS · 2026</span><strong>Wind turbine grid</strong><span class="card-desc">Scan US wind turbines in one-degree cells.</span></span>
-              <span class="card-arrow" aria-hidden="true">↗</span>
-            </button></div>
-        <p id="map-search-empty" class="empty-result" hidden>No maps match your search.</p></div>
-        <div class="home-feature"><div class="home-feature-head"><div><strong>Player hometowns</strong><span>2025 SEC · Florida roster</span></div><button type="button" data-open="football">Open map ↗</button></div><div id="overview-map" class="map" role="img" aria-label="Preview map of Florida player hometowns"></div><div class="home-analysis"><div><span>Mapped players</span><strong id="overview-mapped">—</strong></div><div><span>Hometown locations</span><strong id="overview-locations">—</strong></div><div><span>Source</span><strong>Roster hometown</strong></div></div></div></div>
+        <div class="home-scroll">
+          <div class="home-hero">
+            <p class="eyebrow">Spatial workspace</p>
+            <h1 id="home-title">Nine maps of US public data, one documented desk.</h1>
+            <p class="home-lede">Each map pairs an interactive Leaflet view with the filters, source, and method behind it. Pick a map from the left rail to open its workspace. Nothing here is fabricated: every number comes from the cited dataset.</p>
+          </div>
+
+          <div class="home-grid">
+            <section class="home-panel home-start" aria-labelledby="home-start-title">
+              <h2 id="home-start-title">How to use this atlas</h2>
+              <ol class="home-steps">
+                <li><span class="step-n" aria-hidden="true">1</span><span>Choose a map in the left rail. It is the single place to switch maps.</span></li>
+                <li><span class="step-n" aria-hidden="true">2</span><span>The map fills the center. Filters and a ranked list sit on the right.</span></li>
+                <li><span class="step-n" aria-hidden="true">3</span><span>Scroll the right panel to the method note for sources and limitations.</span></li>
+              </ol>
+            </section>
+
+            <a class="home-panel home-external" href="https://thegeodashboard.vercel.app/" target="_blank" rel="noopener noreferrer" aria-labelledby="home-ext-title">
+              <div class="ext-head">
+                <span class="ext-tag">External tool</span>
+                <span class="ext-arrow" aria-hidden="true">↗</span>
+              </div>
+              <h2 id="home-ext-title">Geography Dashboard</h2>
+              <p>A companion atlas hosted outside this site, with its own set of geographic views. Opens in a new tab.</p>
+              <span class="ext-url">thegeodashboard.vercel.app</span>
+            </a>
+          </div>
+
+          <section class="home-panel home-catalog" aria-labelledby="home-catalog-title">
+            <div class="home-catalog-head">
+              <h2 id="home-catalog-title">What each map covers</h2>
+              <span class="catalog-count">9 internal maps</span>
+            </div>
+            <ul class="home-legend-list">
+              <li><span class="legend-type">PT</span><span>Point locations — place names, player hometowns, tornado reports.</span></li>
+              <li><span class="legend-type">POLY</span><span>County polygons — nearest program, territory, solar offset.</span></li>
+              <li><span class="legend-type">GEO</span><span>Routes and flows — college football travel lines.</span></li>
+              <li><span class="legend-type">RAS</span><span>Binned grid — wind turbines in one-degree cells.</span></li>
+              <li><span class="legend-type">LIVE</span><span>Live feed — recent USGS earthquakes over the past week.</span></li>
+            </ul>
+          </section>
+        </div>
       </section>
 
-      <section id="places-view" class="view data-view" aria-labelledby="places-title"><div class="view-intro"><div><span class="eyebrow">Place names / Census Gazetteer</span><h1 id="places-title">Repeated place names</h1><p>One name, many places. Choose a name to see where it appears across the country.</p></div><a class="source-link" href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html" target="_blank" rel="noopener noreferrer">View source data ↗</a></div><div class="workspace"><div class="control-panel"><label for="place-search">Search place names</label><input id="place-search" type="search" placeholder="Try Springfield" autocomplete="off"><label for="place-select">Common repeated names</label><select id="place-select"></select><div class="divider"></div><div class="stat-label">Selected name</div><div class="featured-name" id="place-name">Loading…</div><div class="metric-row"><div><strong id="place-count">—</strong><span>places</span></div><div><strong id="place-states">—</strong><span>states / territories</span></div></div><div class="divider"></div><div class="list-heading">Locations</div><div id="place-list" class="location-list" aria-live="polite"></div><p class="panel-note">Census “places” include incorporated places and census-designated places. Coordinates are representative points, not boundaries.</p></div><div class="map-panel"><div id="places-map" class="map" role="img" aria-label="Map of repeated place names"></div><div class="map-overlay"><span class="overlay-dot blue"></span><span id="places-map-label">Place locations</span></div></div></div><div class="method-strip"><strong>Method</strong><span>2025 Census National Places Gazetteer. Names are compared after removing a place-type suffix. Each matching place is counted separately. See the repository for the full method.</span></div></section>
+      <section id="places-view" class="view data-view" aria-labelledby="places-title"><div class="map-panel"><div id="places-map" class="map" role="img" aria-label="Map of repeated place names"></div><div class="map-overlay"><span class="overlay-dot blue"></span><span id="places-map-label">Place locations</span></div></div><div class="info-panel"><div class="view-intro"><div><span class="eyebrow">Place names · Census Gazetteer</span><h1 id="places-title">Repeated place names</h1><p>One name, many places. Choose a name to see where it appears across the country.</p></div><a class="source-link" href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html" target="_blank" rel="noopener noreferrer">View source data ↗</a></div><div class="control-panel"><label for="place-search">Search place names</label><input id="place-search" type="search" placeholder="Try Springfield" autocomplete="off"><label for="place-select">Common repeated names</label><select id="place-select"></select><div class="divider"></div><div class="stat-label">Selected name</div><div class="featured-name" id="place-name">Loading…</div><div class="metric-row"><div><strong id="place-count">—</strong><span>places</span></div><div><strong id="place-states">—</strong><span>states / territories</span></div></div><div class="divider"></div><div class="list-heading">Locations</div><div id="place-list" class="location-list" aria-live="polite"></div><p class="panel-note">Census “places” include incorporated places and census-designated places. Coordinates are representative points, not boundaries.</p><div class="method-strip"><strong>Method</strong><span>2025 Census National Places Gazetteer. Names are compared after removing a place-type suffix. Each matching place is counted separately. See the repository for the full method.</span></div></div></div></section>
 
-      <section id="quakes-view" class="view data-view" aria-labelledby="quakes-title"><div class="view-intro"><div><span class="eyebrow">Live observations / USGS</span><h1 id="quakes-title">Recent earthquakes</h1><p>What has happened in and around the US over the past seven days? Set a minimum magnitude to explore the events.</p></div><a class="source-link" href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener noreferrer">View USGS data ↗</a></div><div class="workspace"><div class="control-panel"><label for="magnitude-filter">Minimum magnitude <strong id="magnitude-value">2.5</strong></label><input type="range" id="magnitude-filter" min="0" max="6" step="0.5" value="2.5"><div class="range-labels"><span>0</span><span>3</span><span>6+</span></div><div class="divider"></div><div class="stat-label">Past 7 days</div><div class="metric-row quake-metrics"><div><strong id="quake-count">—</strong><span>matching events</span></div><div><strong id="quake-max">—</strong><span>Largest magnitude</span></div></div><div class="divider"></div><div class="list-heading">Latest events</div><div id="quake-list" class="location-list" aria-live="polite"><p class="loading-copy">Loading USGS data…</p></div><p class="panel-note">The map includes events within a broad US-region rectangle. Magnitudes may be revised by USGS. This is not an alert service.</p></div><div class="map-panel"><div id="quakes-map" class="map" role="img" aria-label="Map of recent earthquakes near the US"></div><div class="map-overlay"><span class="overlay-dot orange"></span><span id="quake-updated">Live USGS data</span></div></div></div><div class="method-strip"><strong>Method</strong><span>USGS past-seven-days GeoJSON feed. Epicenters are filtered to 18–72°N and 170–60°W, including Alaska and nearby waters.</span></div></section>
-      <section id="football-view" class="view data-view" aria-labelledby="football-title"><div class="view-intro"><div><span class="eyebrow">College football / 2025 SEC</span><h1 id="football-title">Player hometowns</h1><p>Choose a team to see roster-listed hometowns. Distances are great-circle estimates from each hometown to the home venue.</p></div><a class="source-link" href="https://github.com/sportsdataverse/cfbfastR-data" target="_blank" rel="noopener noreferrer">View roster source ↗</a></div><div class="workspace"><div class="control-panel"><label for="team-select">Select a team</label><select id="team-select"></select><label class="checkbox-label"><input id="include-international" type="checkbox" disabled>Include non-USA hometowns (coordinates unavailable)</label><div class="divider"></div><div class="stat-label">2025 roster</div><div class="featured-name" id="team-name">Loading…</div><div class="metric-row football-metrics"><div><strong id="team-mapped">—</strong><span>Players with coordinates</span></div><div><strong id="team-instate">—</strong><span>In-state players</span></div></div><div class="metric-row football-metrics"><div><strong id="team-average">—</strong><span>Mean distance · miles</span></div><div><strong id="team-median">—</strong><span>Median distance · miles</span></div></div><div class="divider"></div><div class="list-heading">Top hometowns</div><div id="team-list" class="location-list" aria-live="polite"></div><p class="panel-note" id="team-note">Distances include only players with hometown coordinates. Marker size reflects the number of players from each place.</p></div><div class="map-panel"><div id="football-map" class="map" role="img" aria-label="Map of SEC player hometowns"></div><div class="map-overlay"><span class="overlay-dot blue"></span><span id="football-map-label">Player hometowns</span></div></div></div><div class="method-strip"><strong>Method</strong><span>Based on sportsdataverse 2025 roster `home_*` fields and home-venue coordinates. Hometown is not birthplace or high school. Mean and median use mapped players and great-circle miles.</span></div></section>
+      <section id="quakes-view" class="view data-view" aria-labelledby="quakes-title"><div class="map-panel"><div id="quakes-map" class="map" role="img" aria-label="Map of recent earthquakes near the US"></div><div class="map-overlay"><span class="overlay-dot orange"></span><span id="quake-updated">Live USGS data</span></div></div><div class="info-panel"><div class="view-intro"><div><span class="eyebrow">Live observations · USGS</span><h1 id="quakes-title">Recent earthquakes</h1><p>What has happened in and around the US over the past seven days? Set a minimum magnitude to explore the events.</p></div><a class="source-link" href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noopener noreferrer">View USGS data ↗</a></div><div class="control-panel"><label for="magnitude-filter">Minimum magnitude <strong id="magnitude-value">2.5</strong></label><input type="range" id="magnitude-filter" min="0" max="6" step="0.5" value="2.5"><div class="range-labels"><span>0</span><span>3</span><span>6+</span></div><div class="divider"></div><div class="stat-label">Past 7 days</div><div class="metric-row quake-metrics"><div><strong id="quake-count">—</strong><span>matching events</span></div><div><strong id="quake-max">—</strong><span>Largest magnitude</span></div></div><div class="divider"></div><div class="list-heading">Latest events</div><div id="quake-list" class="location-list" aria-live="polite"><p class="loading-copy">Loading USGS data…</p></div><p class="panel-note">The map includes events within a broad US-region rectangle. Magnitudes may be revised by USGS. This is not an alert service.</p><div class="method-strip"><strong>Method</strong><span>USGS past-seven-days GeoJSON feed. Epicenters are filtered to 18–72°N and 170–60°W, including Alaska and nearby waters.</span></div></div></div></section>
 
-      <section id="nearest-view" class="view data-view" aria-labelledby="nearest-title"><div class="view-intro"><div><span class="eyebrow">College football / 2025 venues</span><h1 id="nearest-title">Nearest FBS / P4 program</h1><p>Every US county assigned to its closest team venue. Switch between all FBS programs and the Power Four, then pick a team to see the counties it claims.</p></div><a class="source-link" href="https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/" target="_blank" rel="noopener noreferrer">View county source ↗</a></div><div class="workspace"><div class="control-panel"><label for="nearest-mode">Program set</label><select id="nearest-mode"><option value="fbs">All FBS programs</option><option value="p4">Power Four only</option></select><label for="nearest-team">Highlight a team</label><select id="nearest-team"></select><div class="divider"></div><div class="stat-label">Selected team</div><div class="featured-name" id="nearest-detail">Loading…</div><div class="metric-row"><div><strong id="nearest-count">—</strong><span>counties nearest</span></div><div><strong id="nearest-programs">—</strong><span>programs in set</span></div></div><div class="divider"></div><div class="list-heading">Counties nearest this team</div><div id="nearest-list" class="location-list" aria-live="polite"><p class="loading-copy">Loading county assignments…</p></div><p class="panel-note">Each county is assigned to the single nearest venue in the chosen set using great-circle distance from the county representative point.</p></div><div class="map-panel"><div id="nearest-map" class="map" role="img" aria-label="Map of US counties colored by nearest football program"></div><div class="map-overlay"><span class="overlay-dot blue"></span><span id="nearest-map-label">Nearest program by county</span></div></div></div><div class="method-strip"><strong>Method</strong><span>Each 2025 Census county representative point is matched to the closest 2025 team venue in the selected set (all FBS, or Power Four only) by great-circle distance. Non-FBS teams and teams without coordinates are excluded.</span></div></section>
+      <section id="football-view" class="view data-view" aria-labelledby="football-title"><div class="map-panel"><div id="football-map" class="map" role="img" aria-label="Map of SEC player hometowns"></div><div class="map-overlay"><span class="overlay-dot blue"></span><span id="football-map-label">Player hometowns</span></div></div><div class="info-panel"><div class="view-intro"><div><span class="eyebrow">College football · 2025 SEC</span><h1 id="football-title">Player hometowns</h1><p>Choose a team to see roster-listed hometowns. Distances are great-circle estimates from each hometown to the home venue.</p></div><a class="source-link" href="https://github.com/sportsdataverse/cfbfastR-data" target="_blank" rel="noopener noreferrer">View roster source ↗</a></div><div class="control-panel"><label for="team-select">Select a team</label><select id="team-select"></select><label class="checkbox-label"><input id="include-international" type="checkbox" disabled>Include non-USA hometowns (coordinates unavailable)</label><div class="divider"></div><div class="stat-label">2025 roster</div><div class="featured-name" id="team-name">Loading…</div><div class="metric-row football-metrics"><div><strong id="team-mapped">—</strong><span>Players with coordinates</span></div><div><strong id="team-instate">—</strong><span>In-state players</span></div></div><div class="metric-row football-metrics"><div><strong id="team-average">—</strong><span>Mean distance · miles</span></div><div><strong id="team-median">—</strong><span>Median distance · miles</span></div></div><div class="divider"></div><div class="list-heading">Top hometowns</div><div id="team-list" class="location-list" aria-live="polite"></div><p class="panel-note" id="team-note">Distances include only players with hometown coordinates. Marker size reflects the number of players from each place.</p><div class="method-strip"><strong>Method</strong><span>Based on sportsdataverse 2025 roster `home_*` fields and home-venue coordinates. Hometown is not birthplace or high school. Mean and median use mapped players and great-circle miles.</span></div></div></div></section>
 
-      <section id="territory-view" class="view data-view" aria-labelledby="territory-title"><div class="view-intro"><div><span class="eyebrow">College football / 2025 results</span><h1 id="territory-title">Football territory map</h1><p>Start from preseason nearest-program land, then let results decide. Each week the winner takes the loser's counties. Step through the regular season.</p></div><a class="source-link" href="https://github.com/sportsdataverse/cfbfastR-data" target="_blank" rel="noopener noreferrer">View results source ↗</a></div><div class="workspace"><div class="control-panel"><label for="territory-week">Week</label><select id="territory-week"></select><label for="territory-team">Highlight a team</label><select id="territory-team"></select><div class="divider"></div><div class="stat-label">Selected team</div><div class="featured-name" id="territory-detail">Loading…</div><div class="metric-row"><div><strong id="territory-count">—</strong><span>counties held</span></div><div><strong id="territory-holders">—</strong><span>teams still holding land</span></div></div><div class="divider"></div><div class="list-heading">Counties held by this team</div><div id="territory-list" class="location-list" aria-live="polite"><p class="loading-copy">Loading territory snapshots…</p></div><p class="panel-note">Ownership snapshots are cumulative. A team must win to take territory; a loss transfers all of its counties to the winner.</p></div><div class="map-panel"><div id="territory-map" class="map" role="img" aria-label="Map of US counties colored by football territory owner"></div><div class="map-overlay"><span class="overlay-dot orange"></span><span id="territory-map-label">Territory owner by county</span></div></div></div><div class="method-strip"><strong>Method</strong><span>Preseason land starts from the nearest Power Four program for each county. Through the 2025 completed regular season, the winner of each game takes every county the loser held entering that week. Snapshots show cumulative ownership after each listed week.</span></div></section>
+      <section id="nearest-view" class="view data-view" aria-labelledby="nearest-title"><div class="map-panel"><div id="nearest-map" class="map" role="img" aria-label="Map of US counties colored by nearest football program"></div><div class="map-overlay"><span class="overlay-dot blue"></span><span id="nearest-map-label">Nearest program by county</span></div></div><div class="info-panel"><div class="view-intro"><div><span class="eyebrow">College football · 2025 venues</span><h1 id="nearest-title">Nearest FBS / P4 program</h1><p>Every US county assigned to its closest team venue. Switch between all FBS programs and the Power Four, then pick a team to see the counties it claims.</p></div><a class="source-link" href="https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/" target="_blank" rel="noopener noreferrer">View county source ↗</a></div><div class="control-panel"><label for="nearest-mode">Program set</label><select id="nearest-mode"><option value="fbs">All FBS programs</option><option value="p4">Power Four only</option></select><label for="nearest-team">Highlight a team</label><select id="nearest-team"></select><div class="divider"></div><div class="stat-label">Selected team</div><div class="featured-name" id="nearest-detail">Loading…</div><div class="metric-row"><div><strong id="nearest-count">—</strong><span>counties nearest</span></div><div><strong id="nearest-programs">—</strong><span>programs in set</span></div></div><div class="divider"></div><div class="list-heading">Counties nearest this team</div><div id="nearest-list" class="location-list" aria-live="polite"><p class="loading-copy">Loading county assignments…</p></div><p class="panel-note">Each county is assigned to the single nearest venue in the chosen set using great-circle distance from the county representative point.</p><div class="method-strip"><strong>Method</strong><span>Each 2025 Census county representative point is matched to the closest 2025 team venue in the selected set (all FBS, or Power Four only) by great-circle distance. Non-FBS teams and teams without coordinates are excluded.</span></div></div></div></section>
 
-      <section id="solar-view" class="view data-view" aria-labelledby="solar-title"><div class="view-intro"><div><span class="eyebrow">Timekeeping / Census Gazetteer</span><h1 id="solar-title">Solar noon offset</h1><p>Clock time and the sun rarely agree. See how far mean solar noon sits from 12:00 standard time in each county, and filter by the size of that gap.</p></div><a class="source-link" href="https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_counties_national.zip" target="_blank" rel="noopener noreferrer">View county source ↗</a></div><div class="workspace"><div class="control-panel"><label for="solar-state">State</label><select id="solar-state"></select><label for="solar-min">Minimum offset <strong id="solar-min-value">0 min</strong></label><input type="range" id="solar-min" min="0" max="120" step="10" value="0"><div class="range-labels"><span>0</span><span>60</span><span>120 min</span></div><div class="divider"></div><div class="stat-label">Current filter</div><div class="featured-name" id="solar-detail">Loading…</div><div class="metric-row"><div><strong id="solar-count">—</strong><span>counties shown</span></div><div><strong id="solar-max">—</strong><span>largest offset · min</span></div></div><div class="divider"></div><div class="list-heading">Counties by offset</div><div id="solar-list" class="location-list" aria-live="polite"><p class="loading-copy">Loading solar offsets…</p></div><p class="panel-note">Offset is the signed gap in minutes between 12:00 local standard time and mean solar noon at the county representative point. Positive means the sun peaks after 12:00.</p></div><div class="map-panel"><div id="solar-map" class="map" role="img" aria-label="Map of US counties colored by solar noon offset"></div><div class="map-overlay"><span class="overlay-dot orange"></span><span id="solar-map-label">Solar noon offset by county</span></div></div></div><div class="method-strip"><strong>Method</strong><span>Offset uses mean solar time only: standard UTC offset minus four minutes per degree of longitude. The equation of time and daylight saving time are not applied. Points are 2025 Census county representative points; US territories are excluded.</span></div></section>
-      <section id="travel-view" class="view data-view" aria-labelledby="travel-title">
-        <div class="view-intro"><div><span class="eyebrow">College football / 2025</span><h1 id="travel-title">College football travel</h1><p>Choose an FBS team to trace its regular-season away games and estimated travel distance.</p></div><a class="source-link" href="https://github.com/sportsdataverse/cfbfastR-cfb-data" target="_blank" rel="noopener noreferrer">Schedule and venue data ↗</a></div>
-        <div class="workspace"><div class="control-panel"><label for="travel-team">Team</label><select id="travel-team"></select><div class="stat-label">Selected team</div><div class="featured-name" id="travel-team-name">Loading…</div><div class="divider"></div><div class="metric-row"><div><strong id="travel-total">—</strong><span>round-trip miles</span></div><div><strong id="travel-games">—</strong><span>away games</span></div></div><div class="divider"></div><div class="list-heading">College football travel</div><div id="travel-routes" class="location-list" aria-live="polite"><p class="loading-copy">Loading data…</p></div><p class="panel-note">Routes connect listed home venues. This is straight-line distance, doubled for a round trip; actual travel can differ.</p></div>
-          <div class="map-panel"><div id="travel-map" class="map" role="img" aria-label="College football travel map"></div><div class="map-overlay"><span class="overlay-dot blue"></span><span id="travel-map-label">College football travel</span></div></div></div>
-        <div class="method-strip"><strong>Method</strong><span>2025 completed regular-season FBS games only. Neutral-site and venue-ID-mismatched games are excluded. Lines are great-circle estimates between listed venues.</span></div>
-      </section>
-      <section id="tornado-view" class="view data-view" aria-labelledby="tornado-title">
-        <div class="view-intro"><div><span class="eyebrow">Severe weather / 2025</span><h1 id="tornado-title">Tornado reports</h1><p>Filter NOAA tornado reports by state, rating, and month.</p></div><a class="source-link" href="https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/" target="_blank" rel="noopener noreferrer">NOAA Storm Events ↗</a></div>
-        <div class="workspace"><div class="control-panel"><label for="tornado-state">State</label><select id="tornado-state"></select><label for="tornado-ef">EF rating</label><select id="tornado-ef"></select><label for="tornado-month">Month</label><select id="tornado-month"></select><div class="divider"></div><div class="metric-row"><div><strong id="tornado-count">—</strong><span>reports</span></div><div><strong id="tornado-injuries">—</strong><span>direct injuries</span></div><div><strong id="tornado-fatalities">—</strong><span>direct deaths</span></div></div><div class="divider"></div><div class="list-heading">Tornado reports</div><div id="tornado-list" class="location-list" aria-live="polite"><p class="loading-copy">Loading data…</p></div><p class="panel-note">The list shows the 60 latest matches. Thin connectors join reported start and end points; they are not detailed tornado tracks.</p></div>
-          <div class="map-panel"><div id="tornado-map" class="map" role="img" aria-label="Tornado reports map"></div><div class="map-overlay"><span class="overlay-dot blue"></span><span id="tornado-map-label">Tornado reports</span></div></div></div>
-        <div class="method-strip"><strong>Method</strong><span>NOAA NCEI 2025 Storm Events details. Valid location records in the 50 states and DC; EFU means unknown rating. Reporting and estimates can be revised.</span></div>
-      </section>
-      <section id="wind-view" class="view data-view" aria-labelledby="wind-title">
-        <div class="view-intro"><div><span class="eyebrow">Energy infrastructure / 2026</span><h1 id="wind-title">Wind turbine grid</h1><p>See where US wind turbines concentrate in one-degree cells.</p></div><a class="source-link" href="https://energy.usgs.gov/uswtdb/data/" target="_blank" rel="noopener noreferrer">USGS wind database ↗</a></div>
-        <div class="workspace"><div class="control-panel"><label for="wind-state">State</label><select id="wind-state"></select><label for="wind-min">Minimum turbines per cell <strong id="wind-min-value">1</strong></label><input id="wind-min" type="range" min="1" max="500" step="1" value="1"><div class="range-labels"><span>1</span><span>250</span><span>500+</span></div><div class="divider"></div><div class="metric-row"><div><strong id="wind-count">—</strong><span>grid cells</span></div><div><strong id="wind-turbines">—</strong><span>turbines</span></div><div><strong id="wind-capacity">—</strong><span>known kW</span></div></div><div class="divider"></div><div class="list-heading">Densest cells</div><div id="wind-list" class="location-list" aria-live="polite"><p class="loading-copy">Loading data…</p></div><p class="panel-note">The list shows the 60 densest matching cells. State filters count turbines tagged to that state. Capacity is shown only for all states because a cell can cross state borders.</p></div>
-          <div class="map-panel"><div id="wind-map" class="map" role="img" aria-label="Wind turbine grid map"></div><div class="map-overlay"><span class="overlay-dot blue"></span><span id="wind-map-label">Wind turbine grid</span></div></div></div>
-        <div class="method-strip"><strong>Method</strong><span>Current USGS Wind Turbine Database records binned into latitude-longitude cells. Cell boundaries are not state or county boundaries. Capacity sums known values only.</span></div>
-      </section>
-      <footer>Geo Info Desk <span>·</span> Public data, with source and method for each map.</footer>
+      <section id="territory-view" class="view data-view" aria-labelledby="territory-title"><div class="map-panel"><div id="territory-map" class="map" role="img" aria-label="Map of US counties colored by football territory owner"></div><div class="map-overlay"><span class="overlay-dot orange"></span><span id="territory-map-label">Territory owner by county</span></div></div><div class="info-panel"><div class="view-intro"><div><span class="eyebrow">College football · 2025 results</span><h1 id="territory-title">Football territory map</h1><p>Start from preseason nearest-program land, then let results decide. Each week the winner takes the loser's counties. Step through the regular season.</p></div><a class="source-link" href="https://github.com/sportsdataverse/cfbfastR-data" target="_blank" rel="noopener noreferrer">View results source ↗</a></div><div class="control-panel"><label for="territory-week">Week</label><select id="territory-week"></select><label for="territory-team">Highlight a team</label><select id="territory-team"></select><div class="divider"></div><div class="stat-label">Selected team</div><div class="featured-name" id="territory-detail">Loading…</div><div class="metric-row"><div><strong id="territory-count">—</strong><span>counties held</span></div><div><strong id="territory-holders">—</strong><span>teams still holding land</span></div></div><div class="divider"></div><div class="list-heading">Counties held by this team</div><div id="territory-list" class="location-list" aria-live="polite"><p class="loading-copy">Loading territory snapshots…</p></div><p class="panel-note">Ownership snapshots are cumulative. A team must win to take territory; a loss transfers all of its counties to the winner.</p><div class="method-strip"><strong>Method</strong><span>Preseason land starts from the nearest Power Four program for each county. Through the 2025 completed regular season, the winner of each game takes every county the loser held entering that week. Snapshots show cumulative ownership after each listed week.</span></div></div></div></section>
+
+      <section id="solar-view" class="view data-view" aria-labelledby="solar-title"><div class="map-panel"><div id="solar-map" class="map" role="img" aria-label="Map of US counties colored by solar noon offset"></div><div class="map-overlay"><span class="overlay-dot orange"></span><span id="solar-map-label">Solar noon offset by county</span></div></div><div class="info-panel"><div class="view-intro"><div><span class="eyebrow">Timekeeping · Census Gazetteer</span><h1 id="solar-title">Solar noon offset</h1><p>Clock time and the sun rarely agree. See how far mean solar noon sits from 12:00 standard time in each county, and filter by the size of that gap.</p></div><a class="source-link" href="https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/2025_Gaz_counties_national.zip" target="_blank" rel="noopener noreferrer">View county source ↗</a></div><div class="control-panel"><label for="solar-state">State</label><select id="solar-state"></select><label for="solar-min">Minimum offset <strong id="solar-min-value">0 min</strong></label><input type="range" id="solar-min" min="0" max="120" step="10" value="0"><div class="range-labels"><span>0</span><span>60</span><span>120 min</span></div><div class="divider"></div><div class="stat-label">Current filter</div><div class="featured-name" id="solar-detail">Loading…</div><div class="metric-row"><div><strong id="solar-count">—</strong><span>counties shown</span></div><div><strong id="solar-max">—</strong><span>largest offset · min</span></div></div><div class="divider"></div><div class="list-heading">Counties by offset</div><div id="solar-list" class="location-list" aria-live="polite"><p class="loading-copy">Loading solar offsets…</p></div><p class="panel-note">Offset is the signed gap in minutes between 12:00 local standard time and mean solar noon at the county representative point. Positive means the sun peaks after 12:00.</p><div class="method-strip"><strong>Method</strong><span>Offset uses mean solar time only: standard UTC offset minus four minutes per degree of longitude. The equation of time and daylight saving time are not applied. Points are 2025 Census county representative points; US territories are excluded.</span></div></div></div></section>
+
+      <section id="travel-view" class="view data-view" aria-labelledby="travel-title"><div class="map-panel"><div id="travel-map" class="map" role="img" aria-label="College football travel map"></div><div class="map-overlay"><span class="overlay-dot blue"></span><span id="travel-map-label">College football travel</span></div></div><div class="info-panel"><div class="view-intro"><div><span class="eyebrow">College football · 2025</span><h1 id="travel-title">College football travel</h1><p>Choose an FBS team to trace its regular-season away games and estimated travel distance.</p></div><a class="source-link" href="https://github.com/sportsdataverse/cfbfastR-cfb-data" target="_blank" rel="noopener noreferrer">Schedule and venue data ↗</a></div><div class="control-panel"><label for="travel-team">Team</label><select id="travel-team"></select><div class="stat-label">Selected team</div><div class="featured-name" id="travel-team-name">Loading…</div><div class="divider"></div><div class="metric-row"><div><strong id="travel-total">—</strong><span>round-trip miles</span></div><div><strong id="travel-games">—</strong><span>away games</span></div></div><div class="divider"></div><div class="list-heading">Away games</div><div id="travel-routes" class="location-list" aria-live="polite"><p class="loading-copy">Loading data…</p></div><p class="panel-note">Routes connect listed home venues. This is straight-line distance, doubled for a round trip; actual travel can differ.</p><div class="method-strip"><strong>Method</strong><span>2025 completed regular-season FBS games only. Neutral-site and venue-ID-mismatched games are excluded. Lines are great-circle estimates between listed venues.</span></div></div></div></section>
+
+      <section id="tornado-view" class="view data-view" aria-labelledby="tornado-title"><div class="map-panel"><div id="tornado-map" class="map" role="img" aria-label="Tornado reports map"></div><div class="map-overlay"><span class="overlay-dot blue"></span><span id="tornado-map-label">Tornado reports</span></div></div><div class="info-panel"><div class="view-intro"><div><span class="eyebrow">Severe weather · 2025</span><h1 id="tornado-title">Tornado reports</h1><p>Filter NOAA tornado reports by state, rating, and month.</p></div><a class="source-link" href="https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/" target="_blank" rel="noopener noreferrer">NOAA Storm Events ↗</a></div><div class="control-panel"><label for="tornado-state">State</label><select id="tornado-state"></select><label for="tornado-ef">EF rating</label><select id="tornado-ef"></select><label for="tornado-month">Month</label><select id="tornado-month"></select><div class="divider"></div><div class="metric-row"><div><strong id="tornado-count">—</strong><span>reports</span></div><div><strong id="tornado-injuries">—</strong><span>direct injuries</span></div><div><strong id="tornado-fatalities">—</strong><span>direct deaths</span></div></div><div class="divider"></div><div class="list-heading">Tornado reports</div><div id="tornado-list" class="location-list" aria-live="polite"><p class="loading-copy">Loading data…</p></div><p class="panel-note">The list shows the 60 latest matches. Thin connectors join reported start and end points; they are not detailed tornado tracks.</p><div class="method-strip"><strong>Method</strong><span>NOAA NCEI 2025 Storm Events details. Valid location records in the 50 states and DC; EFU means unknown rating. Reporting and estimates can be revised.</span></div></div></div></section>
+
+      <section id="wind-view" class="view data-view" aria-labelledby="wind-title"><div class="map-panel"><div id="wind-map" class="map" role="img" aria-label="Wind turbine grid map"></div><div class="map-overlay"><span class="overlay-dot blue"></span><span id="wind-map-label">Wind turbine grid</span></div></div><div class="info-panel"><div class="view-intro"><div><span class="eyebrow">Energy infrastructure · 2026</span><h1 id="wind-title">Wind turbine grid</h1><p>See where US wind turbines concentrate in one-degree cells.</p></div><a class="source-link" href="https://energy.usgs.gov/uswtdb/data/" target="_blank" rel="noopener noreferrer">USGS wind database ↗</a></div><div class="control-panel"><label for="wind-state">State</label><select id="wind-state"></select><label for="wind-min">Minimum turbines per cell <strong id="wind-min-value">1</strong></label><input id="wind-min" type="range" min="1" max="500" step="1" value="1"><div class="range-labels"><span>1</span><span>250</span><span>500+</span></div><div class="divider"></div><div class="metric-row"><div><strong id="wind-count">—</strong><span>grid cells</span></div><div><strong id="wind-turbines">—</strong><span>turbines</span></div><div><strong id="wind-capacity">—</strong><span>known kW</span></div></div><div class="divider"></div><div class="list-heading">Densest cells</div><div id="wind-list" class="location-list" aria-live="polite"><p class="loading-copy">Loading data…</p></div><p class="panel-note">The list shows the 60 densest matching cells. State filters count turbines tagged to that state. Capacity is shown only for all states because a cell can cross state borders.</p><div class="method-strip"><strong>Method</strong><span>Current USGS Wind Turbine Database records binned into latitude-longitude cells. Cell boundaries are not state or county boundaries. Capacity sums known values only.</span></div></div></div></section>
     </main>
   </div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script type="module" src="./src/app.js?v=desk-2"></script>
+  <script type="module" src="./src/app.js?v=kiro-redesign-1"></script>
   <script type="module" src="./src/additional_maps.js"></script>
 </body>
 </html>
