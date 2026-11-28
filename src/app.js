@@ -26,6 +26,34 @@ const titles = {
 const tiles = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 let placesMap, quakesMap, placeLayer, quakeLayer, placeData = [], quakeData = [];
 let footballMap, footballLayer, footballData = [];
+let overviewMap;
+
+function initOverview() {
+  overviewMap = createMap($('#overview-map'), [38, -96], 4, { preferCanvas: true });
+  if (!overviewMap) return;
+  const layer = L.featureGroup().addTo(overviewMap);
+  fetch('./public/data/sec_hometowns_2025.json')
+    .then(response => { if (!response.ok) throw Error(`HTTP ${response.status}`); return response.json(); })
+    .then(data => {
+      const team = data.teams.find(item => item.school === 'Florida');
+      if (!team) throw Error('Florida roster not found');
+      let mapped = 0;
+      team.locations.filter(item => item.country === 'USA').forEach(item => {
+        mapped += item.players;
+        const point = L.circleMarker([item.lat, item.lon], {
+          radius: Math.min(11, 3.5 + Math.sqrt(item.players) * 1.6),
+          color: '#fff', weight: 1.5, fillColor: '#2855bf', fillOpacity: .84,
+        }).addTo(layer);
+        point.bindPopup(`${item.city}, ${item.state}: ${item.players} ${item.players === 1 ? 'player' : 'players'}`);
+      });
+      L.circleMarker([team.lat, team.lon], {
+        radius: 9, color: '#fff', weight: 2, fillColor: '#162e65', fillOpacity: 1,
+      }).addTo(layer).bindPopup(`${team.school} · ${team.venue}`);
+      $('#overview-mapped').textContent = mapped.toLocaleString();
+      $('#overview-locations').textContent = team.locations.filter(item => item.country === 'USA').length.toLocaleString();
+    })
+    .catch(error => { $('#overview-map').textContent = `Map preview could not load: ${error.message}`; });
+}
 
 function createMap(element, center = [39, -98], zoom = 4, options = {}) {
   if (!window.L) {
@@ -41,12 +69,21 @@ function createMap(element, center = [39, -98], zoom = 4, options = {}) {
 function show(view) {
   const key = views[view] ? view : 'home';
   for (const [name, element] of Object.entries(views)) element.classList.toggle('active', name === key);
-  document.querySelectorAll('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.view === key));
+  document.querySelectorAll('.nav-item').forEach(button => {
+    const active = button.dataset.view === key;
+    button.classList.toggle('active', active);
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
   $('#page-trail').textContent = titles[key];
   history.replaceState(null, '', `#${key}`);
   $('.sidebar').classList.remove('open');
   $('#menu-button').setAttribute('aria-expanded', 'false');
   window.scrollTo({ top: 0, behavior: 'instant' });
+  if (key === 'home') {
+    if (!overviewMap) initOverview();
+    setTimeout(() => overviewMap?.invalidateSize(), 0);
+  }
   if (key === 'places') {
     if (!placesMap) initPlaces();
     setTimeout(() => placesMap?.invalidateSize(), 0);
@@ -268,13 +305,13 @@ function renderFootball() {
   $('#football-map-label').textContent = `${team.school} · ${mapped} players`;
   $('#team-note').textContent = `Roster: ${team.roster} players; ${team.missing_coordinates} players lack usable hometown coordinates, including ${team.non_us_unmapped} players with a country or territory field other than USA. Distance statistics cover ${mapped} players, using great-circle miles to ${team.venue}.`;
   footballLayer?.clearLayers();
-  const stadium = footballMap ? L.circleMarker([team.lat, team.lon], { radius: 10, color: '#fff', weight: 3, fillColor: '#164b5a', fillOpacity: 1 }).addTo(footballLayer).bindPopup(`${team.school} · ${team.venue}`) : null;
+  const stadium = footballMap ? L.circleMarker([team.lat, team.lon], { radius: 10, color: '#fff', weight: 3, fillColor: '#162e65', fillOpacity: 1 }).addTo(footballLayer).bindPopup(`${team.school} · ${team.venue}`) : null;
   const list = $('#team-list');
   list.replaceChildren();
   locations.forEach(item => {
     let marker;
     if (footballLayer) {
-      marker = L.circleMarker([item.lat, item.lon], { radius: Math.min(17, 5 + Math.sqrt(item.players) * 2), color: '#fff', weight: 1.5, fillColor: '#d4894c', fillOpacity: .82 }).addTo(footballLayer);
+      marker = L.circleMarker([item.lat, item.lon], { radius: Math.min(17, 5 + Math.sqrt(item.players) * 2), color: '#fff', weight: 1.5, fillColor: '#2855bf', fillOpacity: .82 }).addTo(footballLayer);
       const popup = document.createElement('div');
       const heading = document.createElement('strong');
       heading.textContent = `${item.city}, ${item.state || item.country}`;

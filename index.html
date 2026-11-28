@@ -8,11 +8,12 @@
   <title>Geo Info Desk · US map workspace</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="./src/styles.css">
+  <link rel="stylesheet" href="./src/desk-theme.css">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Topic navigation">
-      <a class="brand" href="#home" aria-label="Geo Info Desk home"><span class="brand-mark">G<span>•</span></span><span>Geo Info Desk<small>Map workspace</small></span></a>
+      <a class="brand" href="#home" aria-label="Geo Info Desk home"><span class="brand-mark">G</span><span>Geo Info Desk<small>Map workspace</small></span></a>
       <div class="sidebar-heading">Maps</div>
       <nav class="nav-list" id="topic-nav">
         <button class="nav-item active" data-view="home"><span class="nav-icon" aria-hidden="true">⌗</span><span>All maps</span></button>
@@ -35,7 +36,7 @@
       <section id="home-view" class="view active" aria-labelledby="home-title">
         <div class="home-head"><div><h1 id="home-title">Maps</h1><p>Explore US geography through public data.</p></div><span class="catalog-count">9 maps</span></div>
         <div class="catalog-toolbar"><label for="map-search">Find a map</label><input id="map-search" type="search" placeholder="Search topics or sources" autocomplete="off"><span id="map-search-count" aria-live="polite">9 results</span></div>
-        <div class="catalog-grid"><button class="topic-card" data-open="places">
+        <div class="home-workspace"><div class="home-index"><div class="catalog-grid"><button class="topic-card" data-open="places">
               <span class="topic-symbol" aria-hidden="true">◦</span>
               <span class="topic-copy"><span class="card-meta">Census · 2025</span><strong>Repeated place names</strong><span class="card-desc">Find shared city and community names.</span></span>
               <span class="card-arrow" aria-hidden="true">↗</span>
@@ -80,7 +81,8 @@
               <span class="topic-copy"><span class="card-meta">USGS · 2026</span><strong>Wind turbine grid</strong><span class="card-desc">Scan US wind turbines in one-degree cells.</span></span>
               <span class="card-arrow" aria-hidden="true">↗</span>
             </button></div>
-        <p id="map-search-empty" class="empty-result" hidden>No maps match your search.</p>
+        <p id="map-search-empty" class="empty-result" hidden>No maps match your search.</p></div>
+        <div class="home-feature"><div class="home-feature-head"><div><strong>Player hometowns</strong><span>2025 SEC · Florida roster</span></div><button type="button" data-open="football">Open map ↗</button></div><div id="overview-map" class="map" role="img" aria-label="Preview map of Florida player hometowns"></div><div class="home-analysis"><div><span>Mapped players</span><strong id="overview-mapped">—</strong></div><div><span>Hometown locations</span><strong id="overview-locations">—</strong></div><div><span>Source</span><strong>Roster hometown</strong></div></div></div></div>
       </section>
 
       <section id="places-view" class="view data-view" aria-labelledby="places-title"><div class="view-intro"><div><span class="eyebrow">Place names / Census Gazetteer</span><h1 id="places-title">Repeated place names</h1><p>One name, many places. Choose a name to see where it appears across the country.</p></div><a class="source-link" href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html" target="_blank" rel="noopener noreferrer">View source data ↗</a></div><div class="workspace"><div class="control-panel"><label for="place-search">Search place names</label><input id="place-search" type="search" placeholder="Try Springfield" autocomplete="off"><label for="place-select">Common repeated names</label><select id="place-select"></select><div class="divider"></div><div class="stat-label">Selected name</div><div class="featured-name" id="place-name">Loading…</div><div class="metric-row"><div><strong id="place-count">—</strong><span>places</span></div><div><strong id="place-states">—</strong><span>states / territories</span></div></div><div class="divider"></div><div class="list-heading">Locations</div><div id="place-list" class="location-list" aria-live="polite"></div><p class="panel-note">Census “places” include incorporated places and census-designated places. Coordinates are representative points, not boundaries.</p></div><div class="map-panel"><div id="places-map" class="map" role="img" aria-label="Map of repeated place names"></div><div class="map-overlay"><span class="overlay-dot blue"></span><span id="places-map-label">Place locations</span></div></div></div><div class="method-strip"><strong>Method</strong><span>2025 Census National Places Gazetteer. Names are compared after removing a place-type suffix. Each matching place is counted separately. See the repository for the full method.</span></div></section>
@@ -115,7 +117,7 @@
     </main>
   </div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script type="module" src="./src/app.js"></script>
+  <script type="module" src="./src/app.js?v=desk-2"></script>
   <script type="module" src="./src/additional_maps.js"></script>
 </body>
 </html>
