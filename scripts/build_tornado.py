@@ -182,8 +182,11 @@ def main() -> None:
             month_counts[month] += 1
             state_counts[state] += 1
 
-    # Sort records deterministically – by begin_date_time then event_id.
-    records.sort(key=lambda r: (r.get("begin_date_time") or "", r.get("event_id") or 0))
+    # NOAA's day-month-year strings need parsing before chronological sorting.
+    records.sort(key=lambda r: (
+        datetime.datetime.strptime(r["begin_date_time"], "%d-%b-%y %H:%M:%S"),
+        r.get("event_id") or 0,
+    ))
 
     # Build final payload
     payload = {

@@ -1,6 +1,6 @@
 # Geo Info Desk
 
-An interactive atlas of public US geographic data with six maps: repeated place names, recent earthquakes, SEC player hometowns, nearest FBS/Power Four programs by county, weekly 2025 football territory, and county solar-noon offset. The overview links to each view; shared map and control components support different data definitions.
+An interactive atlas of public US geographic data with nine maps: repeated place names, recent earthquakes, SEC player hometowns, nearest FBS/Power Four programs by county, weekly 2025 football territory, college football travel, county solar-noon offset, 2025 tornado reports, and a wind turbine grid. The compact catalog links to each view; shared map and control components support different data definitions.
 
 ## Run locally
 
@@ -20,9 +20,12 @@ python -m pip install pyarrow pyshp timezonefinder tzdata
 python scripts/build_football.py
 python scripts/build_territory.py
 python scripts/build_solar.py
+python scripts/build_travel.py
+python scripts/build_tornado.py
+python scripts/build_wind.py
 ```
 
-See [data sources and methods](docs/data-sources.md), [territory rules](docs/territory.md), and [solar-noon method](docs/solar.md) for definitions and limitations. Reload the earthquake view to fetch the latest USGS feed.
+See [data sources and methods](docs/data-sources.md), [territory rules](docs/territory.md), and [solar-noon method](docs/solar.md) for definitions and limitations. Reload the earthquake view to fetch the latest USGS feed. The wind turbine grid is a snapshot of the USGS API at the data file's retrieval time.
 
 ## Next topics to evaluate
 

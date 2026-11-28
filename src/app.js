@@ -16,10 +16,12 @@ function el(tag, props = {}, children = []) {
 const views = {
   home: $('#home-view'), places: $('#places-view'), quakes: $('#quakes-view'), football: $('#football-view'),
   nearest: $('#nearest-view'), territory: $('#territory-view'), solar: $('#solar-view'),
+  travel: $('#travel-view'), tornado: $('#tornado-view'), wind: $('#wind-view'),
 };
 const titles = {
-  home: 'Overview', places: 'Repeated place names', quakes: 'Recent earthquakes', football: 'SEC player hometowns',
+  home: 'All maps', places: 'Repeated place names', quakes: 'Recent earthquakes', football: 'SEC player hometowns',
   nearest: 'Nearest FBS / P4 program', territory: 'Weekly territory map', solar: 'Solar noon shift',
+  travel: 'College football travel', tornado: 'Tornado reports', wind: 'Wind turbine grid',
 };
 const tiles = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 let placesMap, quakesMap, placeLayer, quakeLayer, placeData = [], quakeData = [];
@@ -69,9 +71,22 @@ function show(view) {
     if (!solarMap) initSolar();
     setTimeout(() => solarMap?.invalidateSize(), 0);
   }
+  if (['travel', 'tornado', 'wind'].includes(key)) window.GeoAdditionalMaps?.show(key);
 }
 
 document.querySelectorAll('[data-view], [data-open]').forEach(button => button.addEventListener('click', () => show(button.dataset.view || button.dataset.open)));
+$('#map-search')?.addEventListener('input', event => {
+  const query = event.target.value.trim().toLowerCase();
+  const cards = [...document.querySelectorAll('.topic-card')];
+  let visible = 0;
+  cards.forEach(card => {
+    const matches = card.textContent.toLowerCase().includes(query);
+    card.hidden = !matches;
+    if (matches) visible++;
+  });
+  $('#map-search-count').textContent = `${visible} ${visible === 1 ? 'result' : 'results'}`;
+  $('#map-search-empty').hidden = visible !== 0;
+});
 $('#menu-button').addEventListener('click', () => {
   const open = $('.sidebar').classList.toggle('open');
   $('#menu-button').setAttribute('aria-expanded', String(open));
@@ -721,4 +736,5 @@ function selectSolarCounty(geoid) {
   entry.layer.bindPopup(buildCountyPopup(`${record.name}, ${record.state}`, `${signed} min from 12:00 · ${record.timezone}`)).openPopup();
 }
 
+window.GeoCore = { createMap, makeRow };
 show(location.hash.slice(1) || 'home');

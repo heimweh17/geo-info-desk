@@ -16,6 +16,18 @@ Sources: sportsdataverse's [2025 roster CSV](https://github.com/sportsdataverse/
 
 The in-state count includes players with coordinates, `home_country=USA`, and a `home_state` equal to the team's state. Mean and median distances use one value per mapped player and the great-circle distance in miles from hometown point to home venue. They are not travel distances. Players without a usable hometown coordinate are excluded from distance statistics and counted in the interface. All non-`USA` hometown records in this source lack usable coordinates, so the non-USA toggle is disabled. This does not imply that a team has no such players. `non_us_unmapped` counts missing-coordinate records whose country or territory field is neither `USA`, blank, nor `NA`; it can include US territories. The generated file is `public/data/sec_hometowns_2025.json`.
 
+## College football travel
+
+Sources: sportsdataverse's [2025 team and schedule Parquet files](https://github.com/sportsdataverse/cfbfastR-cfb-data). Run `python scripts/build_travel.py` with `pyarrow` installed. The map includes completed 2025 regular-season FBS-versus-FBS games only. Each away team's listed home venue is connected to the scheduled home team's listed venue only when the game venue ID matches that home venue ID. Neutral-site games and unmatched or missing venue IDs are excluded. Route length is great-circle distance, doubled for the displayed round-trip estimate. It is not an actual flight or bus itinerary. The generated file records exclusion counts and per-team routes and totals.
+
+## Tornado reports
+
+Source: [NOAA NCEI Storm Events details bulk CSV](https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/), 2025 file with 2026-11-19 revision. Run `python scripts/build_tornado.py`. The map includes records with `EVENT_TYPE=Tornado`, a state among the 50 states and DC, and valid start coordinates. End coordinates are used when present. A straight connector between start and end is a visual aid, not the detailed tornado path. `TOR_F_SCALE=EFU` means unknown rating. Counts, injuries, and deaths reflect the published records and may be revised. The frontend file omits narrative and personal fields.
+
+## Wind turbine grid
+
+Source: the USGS [U.S. Wind Turbine Database API](https://energy.usgs.gov/uswtdb/api-doc/). Run `python scripts/build_wind.py`. The script pages through turbine records with coordinates and state tags for the 50 states and DC, then assigns each record to a one-degree latitude-longitude cell using the floored coordinate. Counts represent turbine records, not projects. Grid cells can cross state boundaries. The state selector counts turbines tagged to that state within each cell; the capacity sum is shown only without a state filter because capacity is not partitioned by state in the aggregated frontend data. Capacity adds known `t_cap` values and does not impute missing values. The generated JSON includes a retrieval timestamp; it is a snapshot, not a live feed.
+
 ## Topics under evaluation
 
-A territory map needs weekly results and a fixed initial allocation and transfer rule. Nearest-program, retail, and data-center maps need coverage and licensing checks before publication.
+Retail brand grids, data centers, and administrative boundary comparisons need source coverage and licensing checks before publication.
