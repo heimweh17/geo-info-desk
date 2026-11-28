@@ -1,2 +1,193 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Preview 3</title></head><body data-preview="3"><h1>Preview 3</h1></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Geo Info Desk – Preview 3</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg-dark: #1a1a1a;
+    --sidebar-bg: #252525;
+    --accent-blue: #00cfff; /* ice blue */
+    --accent-amber: #ffbf00; /* restrained amber */
+    --text-primary: #e0e0e0;
+    --text-muted: #a0a0a0;
+    --focus-ring: 2px solid var(--accent-blue);
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+  a { color: var(--accent-blue); text-decoration: none; }
+  a:focus { outline: var(--focus-ring); }
+  /* Sidebar – topic rail */
+  .sidebar {
+    width: 220px;
+    background: var(--sidebar-bg);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .sidebar h2 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.1rem;
+    color: var(--accent-amber);
+  }
+  .sidebar button {
+    background: none;
+    border: 1px solid var(--text-muted);
+    color: var(--text-primary);
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .sidebar button:focus {
+    outline: var(--focus-ring);
+  }
+  .sidebar button.active {
+    border-color: var(--accent-blue);
+    background: rgba(0,207,255,0.1);
+  }
+  /* Main content */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .metric-bar {
+    background: #0d0d0d;
+    padding: 0.6rem 1rem;
+    display: flex;
+    gap: 2rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .metric-bar span {
+    color: var(--accent-amber);
+  }
+  .content {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+  .map-area {
+    flex: 2;
+    position: relative;
+    background: #111;
+    margin: 1rem;
+    border: 1px solid #333;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .map-placeholder {
+    width: 90%;
+    height: 80%;
+    border: 2px dashed var(--accent-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: var(--accent-blue);
+  }
+  .controls {
+    flex: 1;
+    max-width: 300px;
+    padding: 1rem;
+    background: #151515;
+    margin: 1rem 0 1rem 0;
+    border-left: 1px solid #333;
+    overflow-y: auto;
+  }
+  .controls h3 {
+    margin-top: 0;
+    color: var(--accent-amber);
+  }
+  .control-group {
+    margin-bottom: 1rem;
+  }
+  .control-group label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .control-group select,
+  .control-group input[type="range"] {
+    width: 100%;
+    background: #222;
+    color: var(--text-primary);
+    border: 1px solid #444;
+    padding: 0.3rem;
+  }
+  .control-group select:focus,
+  .control-group input:focus {
+    outline: var(--focus-ring);
+  }
+  footer {
+    position: absolute;
+    bottom: 4px;
+    right: 8px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  footer a { color: var(--text-muted); }
+  .sidebar{width:214px;background:#1b2026;border-right:1px solid #343d45;padding:24px 15px;gap:8px}.sidebar:before{content:'G  /  GEO INFO DESK';font-size:13px;font-weight:750;letter-spacing:.08em;color:#e5f0f4;margin-bottom:24px}.sidebar h2{color:#7f919e;text-transform:uppercase;font-size:10px;letter-spacing:.16em;margin-bottom:6px}.sidebar button{border:0;border-radius:5px;padding:10px 11px;color:#aab8c1}.sidebar button.active{border:0;background:#284451;color:#e6faff;box-shadow:inset 3px 0 #5bd4eb}.metric-bar{height:54px;align-items:center;background:#151a1f;border-bottom:1px solid #313b43;padding:0 22px;gap:30px;font-size:11px;letter-spacing:.05em}.metric-bar span{color:#c7d7de}.content{background:#171c21}.map-area{margin:16px;border:1px solid #35414a;border-radius:8px;background:#1d252b;overflow:hidden;display:block}.map-head{height:50px;border-bottom:1px solid #35414a;display:flex;align-items:center;justify-content:space-between;padding:0 20px}.map-head strong{font-size:14px;color:#f0f5f6}.map-head span{font-size:10px;letter-spacing:.12em;color:#8ca7b5}.map-placeholder{width:100%;height:calc(100% - 50px);border:0;color:inherit;display:block}.map-placeholder svg{width:100%;height:100%}.controls{max-width:290px;margin:16px 16px 16px 0;border:1px solid #35414a;border-radius:8px;background:#20282e;padding:20px}.controls h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#88a4b1;border-bottom:1px solid #39444c;padding-bottom:12px;margin-bottom:17px}.control-group{margin-bottom:26px}.control-group label{font-size:12px;color:#b9c9cf;margin-bottom:9px}.control-group select{height:34px;border-radius:4px}.analysis-placeholder{padding:14px;border:1px solid #3d4b53;border-radius:5px;margin-bottom:17px}.analysis-placeholder span{display:block;height:6px;background:#3b525e;margin:7px 0;border-radius:3px}.analysis-placeholder span:nth-child(2){width:70%}.analysis-placeholder span:nth-child(3){width:45%}footer{bottom:18px;right:34px;background:#1f2b32;padding:6px 9px;border-radius:4px}
+</style>
+</head>
+<body data-preview="3">
+  <nav class="sidebar" aria-label="Topic selection">
+    <h2>Topics</h2>
+    <button class="active" aria-pressed="true">Football travel</button>
+    <button aria-pressed="false">Hometowns</button>
+    <button aria-pressed="false">Tornadoes</button>
+    <button aria-pressed="false">Wind grid</button>
+    <button aria-pressed="false">Territory</button>
+  </nav>
+  <div class="main">
+    <div class="metric-bar" aria-label="Key metrics">
+      <div>Records: <span>—</span></div>
+      <div>Last update: <span>—</span></div>
+      <div>Source: <span>US Public Data</span></div>
+    </div>
+    <div class="content">
+      <section class="map-area" aria-label="Map preview">
+        <div class="map-head"><strong>Football travel</strong><span>ROUTES / UNITED STATES / ILLUSTRATIVE</span></div>
+        <div class="map-placeholder" role="img" aria-label="Illustrative map with sample route arcs"><svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid3" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M 42 0 L 0 0 0 42" fill="none" stroke="#34424a" stroke-width=".7"/></pattern></defs><rect width="800" height="600" fill="#1d252b"/><rect width="800" height="600" fill="url(#grid3)"/><path d="M96 236 L145 184 L259 155 L348 171 L456 145 L566 171 L667 193 L715 244 L693 325 L634 365 L583 417 L496 438 L410 418 L335 452 L256 408 L209 358 L133 328 Z" fill="#263640" stroke="#617784" stroke-width="1.4"/><path d="M186 286 Q360 155 572 282 M186 286 Q329 411 572 282 M333 350 Q493 199 624 343" fill="none" stroke="#66d6eb" stroke-width="2.5" opacity=".86"/><path d="M333 350 Q450 337 624 343" fill="none" stroke="#efba62" stroke-width="2" stroke-dasharray="6 6"/><g fill="#76dded" stroke="#1d252b" stroke-width="5"><circle cx="186" cy="286" r="8"/><circle cx="572" cy="282" r="8"/><circle cx="333" cy="350" r="8"/><circle cx="624" cy="343" r="8"/></g><text x="28" y="34" fill="#91a9b4" font-size="11" font-family="sans-serif" letter-spacing="2">ROUTE NETWORK / SCHEMATIC</text><text x="28" y="566" fill="#91a9b4" font-size="11" font-family="sans-serif">Sample geometry · no real data shown</text></svg></div>
+      </section>
+      <aside class="controls" aria-label="Filters and analysis">
+        <h3>Filters</h3>
+        <div class="control-group">
+          <label for="year">Year</label>
+          <input type="range" id="year" min="2000" max="2025" value="2022" disabled>
+        </div>
+        <div class="control-group">
+          <label for="category">Category</label>
+          <select id="category" disabled>
+            <option>—</option>
+          </select>
+        </div>
+        <h3>Analysis</h3>
+        <div class="analysis-placeholder" aria-label="Analysis placeholder"><span></span><span></span><span></span></div>
+        <div class="control-group">
+          <button type="button" disabled style="width:100%; padding:0.5rem; background:#00cfff; border:none; color:#111; cursor:default;">Run analysis</button>
+        </div>
+      </aside>
+    </div>
+    <footer>
+      <a href="../">Preview 3 · UF concept / Codex finish</a>
+    </footer>
+  </div>
+</body>
+</html>

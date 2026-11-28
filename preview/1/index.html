@@ -1,2 +1,114 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Preview 1</title></head><body data-preview="1"><h1>Preview 1</h1></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Geo Info Desk – Preview 1</title>
+  <style>
+    /* Reset & base */
+    * {margin:0; padding:0; box-sizing:border-box;}
+    html,body {font-family:system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; height:100%; overflow:hidden; background:#f7fafc; color:#212529;}
+    a {color:inherit; text-decoration:none;}
+    a:focus-visible, button:focus-visible {outline:2px solid #0066cc; outline-offset:2px;}
+    /* Layout */
+    .wrapper {display:flex; height:100vh; width:100vw;}
+    .nav {flex:0 0 12%; background:#e9f0f5; padding:1rem; overflow-y:auto;}
+    .nav h2 {font-size:1rem; margin-bottom:0.5rem; color:#0066cc;}
+    .nav ul {list-style:none;}
+    .nav li {margin-bottom:0.4rem;}
+    .nav button {background:none; border:none; width:100%; text-align:left; font-size:0.9rem; color:#333; padding:0.3rem 0.2rem; cursor:pointer;}
+    .nav button:hover, .nav button.active {background:#cde4f7; color:#0066cc;}
+    .middle {flex:0 0 28%; border-left:1px solid #d0d7de; border-right:1px solid #d0d7de; padding:1rem; overflow-y:auto;}
+    .search {margin-bottom:0.8rem;}
+    .search input {width:100%; padding:0.4rem; border:1px solid #b0c4d6; border-radius:3px; font-size:0.9rem;}
+    .map-list {list-style:none;}
+    .map-list li {padding:0.4rem 0.2rem; border-bottom:1px solid #e0e5eb; font-size:0.85rem; display:flex; justify-content:space-between; cursor:pointer;}
+    .map-list li:hover, .map-list li.selected {background:#cde4f7; color:#0066cc;}
+    .right {flex:1; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#fff;}
+    .map-canvas {width:92%; height:92%; border:1px solid #b0c4d6; background:#f0f5f9;}
+    .legend {position:absolute; bottom:1rem; right:1rem; background:#fff; border:1px solid #b0c4d6; padding:0.4rem 0.6rem; font-size:0.75rem; box-shadow:0 2px 4px rgba(0,0,0,0.1);}
+    footer {position:absolute; bottom:0.4rem; left:0.6rem; font-size:0.7rem; color:#555;}
+    footer a {color:#0066cc;}
+  </style>
+</head>
+<body data-preview="1">
+  <div class="wrapper">
+    <!-- Left navigation -->
+    <nav class="nav" aria-label="Topic navigation">
+      <h2>Topics</h2>
+      <ul>
+        <li><button class="active" aria-pressed="true">Football travel</button></li>
+        <li><button aria-pressed="false">Hometown‑roots</button></li>
+        <li><button aria-pressed="false">Tornadoes</button></li>
+        <li><button aria-pressed="false">Wind grid</button></li>
+        <li><button aria-pressed="false">Territory</button></li>
+        <li><button aria-pressed="false">Demographics</button></li>
+        <li><button aria-pressed="false">Climate</button></li>
+        <li><button aria-pressed="false">Elections</button></li>
+        <li><button aria-pressed="false">Parks &amp; recreation</button></li>
+      </ul>
+    </nav>
+    <!-- Middle pane – map list -->
+    <section class="middle">
+      <div class="search">
+        <label for="map-search" class="visually-hidden">Search maps</label>
+        <input type="text" id="map-search" placeholder="Quick search…" aria-label="Quick search maps">
+      </div>
+      <ul class="map-list" aria-label="Available maps">
+        <li class="selected"><span>State‑level density</span><span>———</span></li>
+        <li><span>County‑level traffic</span><span>———</span></li>
+        <li><span>Metro‑area routes</span><span>———</span></li>
+        <li><span>National parks overlay</span><span>———</span></li>
+        <li><span>Historic weather grid</span><span>———</span></li>
+        <li><span>Election precincts</span><span>———</span></li>
+        <li><span>Population heatmap</span><span>———</span></li>
+        <li><span>Coastal flood risk</span><span>———</span></li>
+        <li><span>Rail network density</span><span>———</span></li>
+      </ul>
+    </section>
+    <!-- Right pane – map canvas -->
+    <section class="right" aria-label="Map canvas">
+      <!-- Simple illustrative SVG map -->
+      <svg class="map-canvas" viewBox="0 0 400 300" aria-hidden="true">
+        <rect x="10" y="10" width="380" height="280" fill="#e3ebf2" stroke="#b0c4d6"/>
+        <circle cx="100" cy="150" r="30" fill="#0066cc" opacity="0.6"/>
+        <circle cx="250" cy="120" r="45" fill="#0066cc" opacity="0.4"/>
+        <path d="M 60 260 L 340 40" stroke="#0066cc" stroke-width="2" stroke-dasharray="4 2"/>
+        <text x="200" y="280" text-anchor="middle" font-size="12" fill="#555">Illustrative schematic map</text>
+      </svg>
+      <div class="legend" aria-label="Map legend">
+        <strong>Legend</strong><br>
+        <span style="color:#0066cc;">●</span> Sample data point<br>
+        <span style="border-bottom:1px dashed #0066cc;">—</span> Sample line
+      </div>
+    </section>
+  </div>
+  <footer>
+    <a href="../">Preview 1 &middot; by UF</a>
+  </footer>
+  <script>
+    // Minimal interactivity – highlight selected items
+    document.querySelectorAll('.nav button').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('.nav button').forEach(b=>{b.classList.remove('active'); b.setAttribute('aria-pressed','false');});
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed','true');
+      });
+    });
+    document.querySelectorAll('.map-list li').forEach(li=>{
+      li.addEventListener('click',()=>{
+        document.querySelectorAll('.map-list li').forEach(item=>item.classList.remove('selected'));
+        li.classList.add('selected');
+      });
+    });
+    // Search filter (simple case‑insensitive contains)
+    const searchInput=document.getElementById('map-search');
+    searchInput.addEventListener('input',()=>{
+      const term=searchInput.value.toLowerCase();
+      document.querySelectorAll('.map-list li').forEach(li=>{
+        const txt=li.textContent.toLowerCase();
+        li.style.display=txt.includes(term)?'flex':'none';
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,2 +1,98 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Preview 5</title></head><body data-preview="5"><h1>Preview 5</h1></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geo Info Desk – Preview 5</title>
+  <style>
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+    html, body { height:100%; font-family:system-ui, -apple-system, "Segoe UI", sans-serif; background:#f7f9fc; color:#222; }
+    a { color:inherit; text-decoration:none; }
+    a:focus { outline:2px solid #0050a0; outline-offset:2px; }
+    .container { display:flex; flex-direction:column; height:100vh; max-width:1440px; margin:auto; }
+    header { background:#e8edf5; padding:1rem 1.5rem; display:flex; align-items:center; gap:1.5rem; }
+    .logo { font-size:1.2rem; font-weight:600; color:#00376b; }
+    .search { flex:1; position:relative; }
+    .search input {
+      width:100%; padding:0.6rem 2.5rem 0.6rem 0.8rem; border:1px solid #c5d1e0; border-radius:4px; font-size:1rem; background:#fff;
+    }
+    .search input:focus { border-color:#0050a0; outline:none; }
+    .search button {
+      position:absolute; right:0.2rem; top:50%; transform:translateY(-50%);
+      background:none; border:none; cursor:pointer; font-size:1rem; color:#0050a0; padding:0.2rem 0.5rem;
+    }
+    nav { background:#fff; border-top:1px solid #e1e6ed; border-bottom:1px solid #e1e6ed; padding:0.4rem 1.5rem; display:flex; gap:0.8rem; overflow-x:auto; }
+    nav button {
+      background:none; border:none; padding:0.4rem 0.8rem; border-radius:4px; font-size:0.95rem; color:#00376b; cursor:pointer;
+    }
+    nav button:hover, nav button:focus { background:#dbe6f3; }
+    main { flex:1; display:flex; overflow:auto; }
+    .sidebar { width:320px; min-width:280px; background:#fff; border-right:1px solid #e1e6ed; padding:1rem; overflow-y:auto; }
+    .sidebar h2 { font-size:1rem; margin-bottom:0.5rem; color:#00376b; }
+    .filter-group { margin-bottom:1rem; }
+    .filter-group label { display:block; margin-bottom:0.3rem; font-size:0.9rem; }
+    .filter-group input, .filter-group select { width:100%; padding:0.4rem; border:1px solid #c5d1e0; border-radius:3px; }
+    .map-area { flex:1; display:flex; align-items:center; justify-content:center; background:#fff; padding:1rem; }
+    .map-placeholder {
+      width:100%; max-width:800px; height:600px; border:2px dashed #c5d1e0; background:#f0f4f9; display:flex; align-items:center; justify-content:center; color:#6a7d96; font-size:1.2rem; }
+    footer { text-align:center; padding:0.5rem; font-size:0.85rem; color:#555; }
+    .identifier { margin-top:0.3rem; }
+    @media(max-width:960px){
+      main { flex-direction:column; }
+      .sidebar { width:100%; border-right:none; border-bottom:1px solid #e1e6ed; }
+    }
+    .container{max-width:none}.container header{height:72px;background:#fff;border-bottom:1px solid #dce5ed;padding:0 24px}.logo{white-space:nowrap;font-weight:750;font-size:15px;letter-spacing:-.025em}.search{max-width:700px;margin:auto}.search input{height:42px;border-radius:8px;border-color:#d4e0e9;box-shadow:0 2px 7px #173d5d0b}.search button{font-size:15px}.container nav{height:46px;align-items:center;padding:0 22px;gap:7px;background:#f7fafd}.container nav button{height:32px;font-size:12px;color:#657c8d}.container nav button:first-child{background:#e2edf6;color:#145481;font-weight:750}.sidebar{width:260px;min-width:260px;padding:23px 20px}.sidebar h2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8192a0;margin-bottom:20px}.filter-group{margin-bottom:22px}.filter-group label{font-size:12px;color:#5f7180;margin-bottom:8px}.filter-group input,.filter-group select{height:36px;border-radius:6px;background:#fff}.sidebar button{font-weight:650}.map-area{background:#f1f6fa;display:block;padding:18px;min-width:0}.map-title{height:53px;background:#fff;border:1px solid #dce5ed;border-bottom:0;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:13px}.map-title span{font-size:11px;color:#8394a2}.map-placeholder{max-width:none;height:calc(100% - 53px);min-height:0;border:1px solid #dce5ed;border-radius:0 0 8px 8px;background:#e7f1f5;display:block;overflow:hidden}.map-placeholder svg{width:100%;height:100%}.container footer{height:31px;background:#fff;border-top:1px solid #dce5ed;padding:5px 18px;text-align:right;font-size:11px}.identifier{margin:0}
+  </style>
+</head>
+<body data-preview="5">
+  <div class="container">
+    <header>
+      <div class="logo">Geo Info Desk</div>
+      <div class="search">
+        <input type="search" placeholder="Search maps, places, data…" aria-label="Search maps, places, data" />
+        <button aria-label="Search">🔍</button>
+      </div>
+    </header>
+    <nav aria-label="Map topics navigation">
+      <button>Football travel</button>
+      <button>Hometowns</button>
+      <button>Tornadoes</button>
+      <button>Wind grid</button>
+      <button>Territory</button>
+    </nav>
+    <main>
+      <section class="sidebar" aria-label="Filters and controls">
+        <h2>Filters</h2>
+        <div class="filter-group">
+          <label for="date-range">Date range</label>
+          <input type="date" id="date-range" />
+        </div>
+        <div class="filter-group">
+          <label for="region-select">Region</label>
+          <select id="region-select">
+            <option value="">All USA</option>
+            <option>Midwest</option>
+            <option>South</option>
+            <option>West</option>
+            <option>North East</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="threshold">Threshold</label>
+          <input type="range" id="threshold" min="0" max="100" />
+        </div>
+        <button style="margin-top:0.5rem; padding:0.5rem 1rem; background:#0050a0; color:#fff; border:none; border-radius:4px; cursor:pointer;">Apply</button>
+        <div style="margin-top:34px;padding-top:18px;border-top:1px solid #dce5ed;font-size:12px;color:#607788"><strong style="display:block;color:#294c64;text-transform:uppercase;letter-spacing:.08em;font-size:10px;margin-bottom:12px">Analysis preview</strong>Routes <span style="float:right">—</span><hr style="border:0;border-top:1px solid #e3eaf0;margin:9px 0">Average distance <span style="float:right">— mi</span></div>
+      </section>
+      <section class="map-area" aria-label="Map preview">
+        <div class="map-title"><strong>Football travel · national overview</strong><span>Illustrative geometry / values pending</span></div>
+        <div class="map-placeholder" role="img" aria-label="Illustrative map with place markers and routes"><svg viewBox="0 0 900 560" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="g5" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#d3e2e9" stroke-width="1"/></pattern></defs><rect width="900" height="560" fill="#eaf3f6"/><rect width="900" height="560" fill="url(#g5)"/><path d="M75 209 L128 156 L232 137 L343 158 L440 134 L553 155 L652 141 L768 173 L819 229 L789 303 L720 349 L672 417 L566 430 L476 405 L385 438 L294 407 L228 363 L146 337 L101 281 Z" fill="#f8faf7" stroke="#a9bdc3" stroke-width="2"/><path d="M173 276 Q374 119 594 286 M173 276 Q370 397 594 286 M317 359 Q467 222 702 328" fill="none" stroke="#3e8db3" stroke-width="3" opacity=".85"/><path d="M317 359 Q521 402 702 328" fill="none" stroke="#d99b54" stroke-width="2" stroke-dasharray="7 7"/><g fill="#256b93" stroke="#fff" stroke-width="4"><circle cx="173" cy="276" r="8"/><circle cx="594" cy="286" r="8"/><circle cx="317" cy="359" r="8"/><circle cx="702" cy="328" r="8"/></g><g fill="#4d7184" font-size="12" font-family="sans-serif"><text x="164" y="255">A</text><text x="603" y="277">B</text><text x="309" y="384">C</text><text x="710" y="346">D</text></g><rect x="20" y="486" width="190" height="52" rx="6" fill="#fff" stroke="#c8d8df"/><circle cx="37" cy="504" r="4" fill="#256b93"/><text x="49" y="508" fill="#5e7583" font-size="11" font-family="sans-serif">Illustrative place</text><path d="M34 522h18" stroke="#3e8db3" stroke-width="2"/><text x="61" y="526" fill="#5e7583" font-size="11" font-family="sans-serif">Illustrative route</text></svg></div>
+      </section>
+    </main>
+    <footer>
+      <div class="identifier"><a href="../">← Preview 5 · UF concept / Codex finish</a></div>
+    </footer>
+  </div>
+</body>
+</html>

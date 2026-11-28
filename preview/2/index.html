@@ -1,2 +1,532 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Preview 2</title></head><body data-preview="2"><h1>Preview 2</h1></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="KIRO">
+<title>Geo Info Desk — Preview 2</title>
+<style>
+  :root{
+    --paper:#f6f2e9;
+    --paper-2:#efe9dc;
+    --ink:#1f2a33;
+    --ink-soft:#4c5a63;
+    --ink-faint:#7a8791;
+    --marine:#1d5e86;
+    --marine-deep:#13425f;
+    --marine-tint:#dbe7ee;
+    --line:#d2cab8;
+    --line-strong:#b9af98;
+    --canvas:#fbfaf6;
+    --focus:#0b4e73;
+    --radius:10px;
+    --sans:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    color:var(--ink);
+    background:var(--paper);
+    font-size:14px;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--marine-deep)}
+  :focus-visible{
+    outline:2.5px solid var(--focus);
+    outline-offset:2px;
+    border-radius:4px;
+  }
+  button{font-family:inherit;font-size:inherit;cursor:pointer}
+
+  .shell{
+    height:100vh;
+    display:grid;
+    grid-template-rows:auto auto 1fr;
+    max-width:1440px;
+    margin:0 auto;
+  }
+
+  /* ---- top bar ---- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    gap:20px;
+    padding:12px 24px;
+    border-bottom:1px solid var(--line);
+    background:var(--paper);
+  }
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .brand .mark{
+    width:30px;height:30px;flex:none;
+    border:1.5px solid var(--marine);
+    border-radius:50%;
+    display:grid;place-items:center;
+    color:var(--marine);
+  }
+  .brand .name{
+    font-family:var(--serif);
+    font-size:19px;
+    letter-spacing:.2px;
+    color:var(--ink);
+    white-space:nowrap;
+  }
+  .brand .sub{
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    white-space:nowrap;
+  }
+  .topbar .spacer{flex:1}
+  .ctrls{display:flex;align-items:center;gap:10px}
+  .field{display:flex;flex-direction:column;gap:3px}
+  .field label{
+    font-size:10px;
+    letter-spacing:.11em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+  }
+  .field select,.field input{
+    font-family:inherit;font-size:13px;
+    color:var(--ink);
+    background:var(--canvas);
+    border:1px solid var(--line-strong);
+    border-radius:7px;
+    padding:6px 9px;
+    min-width:132px;
+  }
+  .search{position:relative}
+  .search input{padding-left:28px;min-width:180px}
+  .search svg{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--ink-faint)}
+  .btn{
+    border:1px solid var(--marine-deep);
+    background:var(--marine);
+    color:#fff;
+    padding:7px 14px;
+    border-radius:7px;
+    font-weight:600;
+    letter-spacing:.02em;
+  }
+  .btn:hover{background:var(--marine-deep)}
+
+  /* ---- topic ribbon ---- */
+  .ribbon{
+    display:flex;
+    align-items:stretch;
+    gap:0;
+    background:var(--paper-2);
+    border-bottom:1px solid var(--line);
+    padding:0 24px;
+  }
+  .ribbon .rlabel{
+    display:flex;align-items:center;
+    font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-faint);
+    padding-right:16px;margin-right:4px;
+    border-right:1px solid var(--line);
+  }
+  .ribbon .tabs{display:flex;overflow:hidden}
+  .tab{
+    border:0;background:transparent;
+    padding:11px 16px;
+    display:flex;align-items:center;gap:8px;
+    color:var(--ink-soft);
+    border-bottom:2.5px solid transparent;
+    white-space:nowrap;
+    font-size:13px;
+  }
+  .tab .dot{width:7px;height:7px;border-radius:50%;background:var(--line-strong);flex:none}
+  .tab:hover{color:var(--ink);background:rgba(29,94,134,.06)}
+  .tab[aria-selected="true"]{
+    color:var(--marine-deep);
+    border-bottom-color:var(--marine);
+    font-weight:600;
+  }
+  .tab[aria-selected="true"] .dot{background:var(--marine)}
+
+  /* ---- main ---- */
+  .main{
+    display:grid;
+    grid-template-columns:1fr 316px;
+    gap:0;
+    min-height:0;
+  }
+
+  /* map stage */
+  .stage{
+    position:relative;
+    padding:20px 24px 20px 24px;
+    display:flex;flex-direction:column;
+    min-height:0;
+    background:
+      linear-gradient(var(--paper) 0 0);
+  }
+  .stage-head{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    gap:16px;margin-bottom:12px;
+  }
+  .view-title{
+    font-family:var(--serif);
+    font-size:26px;
+    line-height:1.1;
+    color:var(--ink);
+    margin:0;
+  }
+  .view-meta{
+    font-size:11.5px;color:var(--ink-faint);
+    margin-top:4px;letter-spacing:.02em;
+  }
+  .stage-tools{display:flex;gap:6px}
+  .ghost{
+    border:1px solid var(--line-strong);
+    background:var(--canvas);
+    color:var(--ink-soft);
+    border-radius:7px;
+    padding:6px 11px;
+    font-size:12px;
+  }
+  .ghost:hover{border-color:var(--marine);color:var(--marine-deep)}
+
+  .canvas{
+    position:relative;
+    flex:1;min-height:0;
+    background:var(--canvas);
+    border:1px solid var(--line-strong);
+    border-radius:var(--radius);
+    box-shadow:inset 0 0 0 7px var(--paper), 0 1px 2px rgba(31,42,51,.06);
+    padding:16px;
+    display:flex;
+  }
+  .canvas svg{width:100%;height:100%;display:block}
+  .corner{
+    position:absolute;font-size:9.5px;letter-spacing:.12em;
+    color:var(--ink-faint);text-transform:uppercase;
+  }
+  .corner.tl{top:12px;left:14px}
+  .corner.tr{top:12px;right:14px}
+  .corner.br{bottom:12px;right:14px}
+
+  .legend{
+    position:absolute;left:24px;bottom:22px;
+    background:rgba(251,250,246,.94);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:9px 11px;
+    font-size:11px;color:var(--ink-soft);
+    min-width:150px;
+    box-shadow:0 2px 8px rgba(31,42,51,.08);
+  }
+  .legend h4{
+    margin:0 0 6px;font-size:10px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--ink-faint);font-weight:600;
+  }
+  .legend .row{display:flex;align-items:center;gap:7px;margin:3px 0}
+  .legend .sw{width:16px;height:9px;border-radius:2px;flex:none}
+
+  /* data notebook */
+  .notebook{
+    border-left:1px solid var(--line);
+    background:var(--paper-2);
+    display:flex;flex-direction:column;
+    min-height:0;
+  }
+  .nb-head{
+    padding:14px 18px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  .nb-head .kicker{
+    font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--marine-deep);font-weight:600;
+  }
+  .nb-head h3{
+    font-family:var(--serif);font-size:16px;margin:4px 0 0;color:var(--ink);
+  }
+  .nb-body{overflow:auto;padding:14px 18px;flex:1}
+  .stat-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px;
+  }
+  .stat{
+    background:var(--canvas);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:9px 10px;
+  }
+  .stat .k{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)}
+  .stat .v{font-family:var(--serif);font-size:20px;color:var(--ink);margin-top:2px}
+  .stat .v small{font-size:11px;color:var(--ink-faint);font-family:var(--sans)}
+
+  .nb-section{margin-bottom:16px}
+  .nb-section > h4{
+    font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-faint);margin:0 0 8px;
+  }
+  .bar-row{display:grid;grid-template-columns:78px 1fr 34px;align-items:center;gap:8px;margin:6px 0;font-size:12px}
+  .bar-row .lab{color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-track{height:8px;background:var(--marine-tint);border-radius:5px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--marine);border-radius:5px}
+  .bar-row .num{color:var(--ink-faint);text-align:right;font-variant-numeric:tabular-nums}
+
+  .layer-list{list-style:none;margin:0;padding:0}
+  .layer-list li{
+    display:flex;align-items:center;gap:9px;
+    padding:7px 0;border-bottom:1px dashed var(--line);
+    font-size:12.5px;color:var(--ink-soft);
+  }
+  .layer-list li:last-child{border-bottom:0}
+  .toggle{
+    width:30px;height:17px;border-radius:9px;background:var(--line-strong);
+    position:relative;flex:none;border:0;transition:background .15s;
+  }
+  .toggle::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .15s}
+  .toggle[aria-pressed="true"]{background:var(--marine)}
+  .toggle[aria-pressed="true"]::after{left:15px}
+  .layer-list li .nm{flex:1}
+
+  .nb-foot{
+    border-top:1px solid var(--line);
+    padding:12px 18px;
+    display:flex;gap:8px;
+  }
+  .nb-foot .btn{flex:1;text-align:center}
+  .nb-foot .ghost{flex:none}
+
+  .note{font-size:10.5px;color:var(--ink-faint);margin-top:10px;line-height:1.5}
+
+  /* preview identifier */
+  .pvid{
+    position:fixed;left:14px;bottom:12px;
+    font-size:10.5px;color:var(--ink-faint);
+    background:rgba(246,242,233,.82);
+    border:1px solid var(--line);
+    border-radius:6px;padding:4px 9px;
+    letter-spacing:.03em;
+  }
+  .pvid a{color:var(--marine-deep);text-decoration:none}
+  .pvid a:hover{text-decoration:underline}
+</style>
+</head>
+<body data-preview="2">
+<div class="shell">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+          <circle cx="8" cy="8" r="6.2"/>
+          <path d="M1.8 8h12.4M8 1.8v12.4M3 4.3c2 1.4 8 1.4 10 0M3 11.7c2-1.4 8-1.4 10 0"/>
+        </svg>
+      </span>
+      <span>
+        <span class="name">Geo Info Desk</span><br>
+        <span class="sub">Cartographic Observatory</span>
+      </span>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="ctrls">
+      <div class="field search">
+        <label for="q">Locate</label>
+        <span aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.4"/><path d="M10.5 10.5 14 14"/></svg>
+        </span>
+        <input id="q" type="search" placeholder="Place, county, FIPS…">
+      </div>
+      <div class="field">
+        <label for="region">Extent</label>
+        <select id="region">
+          <option>Conterminous US</option>
+          <option>Alaska</option>
+          <option>Hawaii</option>
+          <option>By census region</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="basis">Basis</label>
+        <select id="basis">
+          <option>County</option>
+          <option>State</option>
+          <option>Metro area</option>
+          <option>Grid cell</option>
+        </select>
+      </div>
+      <button class="btn" type="button">Build view</button>
+    </div>
+  </header>
+
+  <!-- TOPIC RIBBON -->
+  <nav class="ribbon" aria-label="Map topics">
+    <span class="rlabel">Atlas</span>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="false"><span class="dot"></span>Hometowns</button>
+      <button class="tab" role="tab" aria-selected="true"><span class="dot"></span>Football travel</button>
+      <button class="tab" role="tab" aria-selected="false"><span class="dot"></span>Tornadoes</button>
+      <button class="tab" role="tab" aria-selected="false"><span class="dot"></span>Wind grid</button>
+      <button class="tab" role="tab" aria-selected="false"><span class="dot"></span>Territory</button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- MAP STAGE -->
+    <section class="stage" aria-label="Map workspace">
+      <div class="stage-head">
+        <div>
+          <h1 class="view-title">Football Travel</h1>
+          <div class="view-meta">Fan movement between home markets and game-day venues · county basis · illustrative schematic</div>
+        </div>
+        <div class="stage-tools">
+          <button class="ghost" type="button">Fit</button>
+          <button class="ghost" type="button">Projection</button>
+          <button class="ghost" type="button" aria-label="Share view">Share</button>
+        </div>
+      </div>
+
+      <div class="canvas">
+        <span class="corner tl">N ↑</span>
+        <span class="corner tr">Albers equal-area</span>
+        <span class="corner br">1 : —</span>
+
+        <svg viewBox="0 0 640 380" role="img" aria-label="Schematic US map with illustrative football-travel flow arcs between regions">
+          <defs>
+            <linearGradient id="landGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eef3f0"/>
+              <stop offset="1" stop-color="#e6ece9"/>
+            </linearGradient>
+          </defs>
+
+          <!-- graticule -->
+          <g stroke="#e0dccd" stroke-width="1">
+            <path d="M40 40 H600 M40 90 H600 M40 140 H600 M40 190 H600 M40 240 H600 M40 290 H600 M40 340 H600"/>
+            <path d="M80 30 V350 M160 30 V350 M240 30 V350 M320 30 V350 M400 30 V350 M480 30 V350 M560 30 V350"/>
+          </g>
+
+          <!-- schematic landmass -->
+          <path d="M70 120
+                   C110 95, 165 90, 210 100
+                   C250 88, 300 82, 345 92
+                   C400 85, 470 92, 520 110
+                   C560 122, 585 150, 572 178
+                   C560 205, 525 215, 500 232
+                   C470 252, 455 290, 420 300
+                   C375 312, 330 300, 300 305
+                   C250 312, 210 300, 180 282
+                   C140 258, 118 240, 100 210
+                   C82 182, 58 150, 70 120 Z"
+                fill="url(#landGrad)" stroke="#c3cbbc" stroke-width="1.4"/>
+
+          <!-- region nodes -->
+          <g>
+            <circle cx="170" cy="160" r="5.5" fill="#1d5e86"/>
+            <circle cx="300" cy="210" r="5.5" fill="#1d5e86"/>
+            <circle cx="420" cy="150" r="5.5" fill="#1d5e86"/>
+            <circle cx="500" cy="200" r="5.5" fill="#1d5e86"/>
+            <circle cx="260" cy="120" r="5.5" fill="#1d5e86"/>
+          </g>
+
+          <!-- flow arcs -->
+          <g fill="none" stroke="#1d5e86" stroke-linecap="round" opacity="0.72">
+            <path d="M170 160 Q 240 60 300 210" stroke-width="2.2"/>
+            <path d="M300 210 Q 400 90 420 150" stroke-width="3.4"/>
+            <path d="M260 120 Q 360 40 500 200" stroke-width="1.6"/>
+            <path d="M170 160 Q 300 300 500 200" stroke-width="2.6"/>
+            <path d="M420 150 Q 470 110 500 200" stroke-width="1.6"/>
+          </g>
+          <g fill="#13425f" font-family="Georgia, serif" font-size="11">
+            <text x="150" y="150">A</text>
+            <text x="286" y="202">B</text>
+            <text x="430" y="144">C</text>
+            <text x="508" y="196">D</text>
+            <text x="248" y="112">E</text>
+          </g>
+
+          <!-- scale bar -->
+          <g stroke="#7a8791" stroke-width="1.4">
+            <path d="M60 356 H140"/>
+            <path d="M60 352 V360 M100 353 V359 M140 352 V360"/>
+          </g>
+          <text x="60" y="372" fill="#7a8791" font-size="9" font-family="Segoe UI, sans-serif">0 — — mi (illustrative)</text>
+        </svg>
+
+        <div class="legend">
+          <h4>Flow intensity</h4>
+          <div class="row"><span class="sw" style="background:#1d5e86;height:4px"></span>Light corridor — </div>
+          <div class="row"><span class="sw" style="background:#1d5e86;height:7px"></span>Moderate corridor — </div>
+          <div class="row"><span class="sw" style="background:#1d5e86;height:10px"></span>Heavy corridor — </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DATA NOTEBOOK -->
+    <aside class="notebook" aria-label="Data notebook">
+      <div class="nb-head">
+        <div class="kicker">Data Notebook</div>
+        <h3>Football Travel</h3>
+      </div>
+
+      <div class="nb-body">
+        <div class="stat-grid">
+          <div class="stat"><div class="k">Corridors</div><div class="v">—</div></div>
+          <div class="stat"><div class="k">Markets</div><div class="v">—</div></div>
+          <div class="stat"><div class="k">Avg distance</div><div class="v">— <small>mi</small></div></div>
+          <div class="stat"><div class="k">Coverage</div><div class="v">— <small>%</small></div></div>
+        </div>
+
+        <div class="nb-section">
+          <h4>Top corridors (illustrative)</h4>
+          <div class="bar-row"><span class="lab">A → C</span><span class="bar-track"><span class="bar-fill" style="width:88%"></span></span><span class="num">—</span></div>
+          <div class="bar-row"><span class="lab">B → D</span><span class="bar-track"><span class="bar-fill" style="width:66%"></span></span><span class="num">—</span></div>
+          <div class="bar-row"><span class="lab">E → D</span><span class="bar-track"><span class="bar-fill" style="width:48%"></span></span><span class="num">—</span></div>
+          <div class="bar-row"><span class="lab">A → B</span><span class="bar-track"><span class="bar-fill" style="width:33%"></span></span><span class="num">—</span></div>
+        </div>
+
+        <div class="nb-section">
+          <h4>Layers</h4>
+          <ul class="layer-list">
+            <li><button class="toggle" type="button" aria-pressed="true" aria-label="Toggle flow arcs"></button><span class="nm">Flow arcs</span></li>
+            <li><button class="toggle" type="button" aria-pressed="true" aria-label="Toggle market nodes"></button><span class="nm">Market nodes</span></li>
+            <li><button class="toggle" type="button" aria-pressed="false" aria-label="Toggle county basemap"></button><span class="nm">County basemap</span></li>
+            <li><button class="toggle" type="button" aria-pressed="false" aria-label="Toggle graticule"></button><span class="nm">Graticule</span></li>
+          </ul>
+        </div>
+
+        <p class="note">Values shown as dashes are placeholders. This is a layout preview; figures and geometry are illustrative only and not drawn from real data.</p>
+      </div>
+
+      <div class="nb-foot">
+        <button class="btn" type="button">Analyze</button>
+        <button class="ghost" type="button">Export CSV</button>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<div class="pvid">Preview 2 · by Kiro · <a href="../">back to index</a></div>
+
+<script>
+  // Minimal, self-contained interactivity for the preview only.
+  document.querySelectorAll('[role="tab"]').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('[role="tab"]').forEach(function(t){ t.setAttribute('aria-selected','false'); });
+      tab.setAttribute('aria-selected','true');
+      var label = tab.textContent.trim();
+      document.querySelector('.view-title').textContent = label;
+      document.querySelector('.nb-head h3').textContent = label;
+    });
+  });
+  document.querySelectorAll('.toggle').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var on = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', on ? 'false' : 'true');
+    });
+  });
+</script>
+</body>
+</html>

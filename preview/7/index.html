@@ -1,2 +1,178 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Preview 7</title></head><body data-preview="7"><h1>Preview 7</h1></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Geo Info Desk — Preview 7</title>
+  <style>
+    :root {
+      --bg: #fdfdfd;      /* chalk white */
+      --blue: #001f3f;    /* ink blue */
+      --coral: #ff6f61;  /* muted coral */
+      --gray: #444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--blue);
+      height: 100vh;
+      overflow: hidden;
+    }
+    a { color: var(--coral); text-decoration: none; }
+    a:hover, a:focus { text-decoration: underline; }
+    .preview {
+      display: flex;
+      height: 100%;
+    }
+    .sidebar {
+      flex: 0 0 30%;
+      padding: 1.5rem;
+      border-right: 1px solid #e0e0e0;
+      overflow-y: auto;
+    }
+    .main {
+      flex: 1 1 70%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    /* ---- Topic list (editorial sized) ---- */
+    .topics {
+      margin: 0 0 2rem 0;
+      padding: 0;
+      list-style: none;
+    }
+    .topics li {
+      margin-bottom: 0.75rem;
+    }
+    .topic-btn {
+      background: none;
+      border: none;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--blue);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      padding: 0.2rem 0;
+    }
+    .topic-btn:focus {
+      outline: 2px solid var(--coral);
+      outline-offset: 2px;
+    }
+    /* ---- Filter controls (compact) ---- */
+    .filters {
+      display: grid;
+      gap: 0.75rem;
+    }
+    .filters label {
+      font-size: 0.9rem;
+      color: var(--gray);
+    }
+    .filters select, .filters input[type="checkbox"] {
+      margin-left: 0.4rem;
+    }
+    /* ---- Map area ---- */
+    .map-container {
+      flex: 1 1 auto;
+      position: relative;
+      background: #fff;
+      margin: 1rem;
+      border: 1px solid #e0e0e0;
+    }
+    .map-placeholder {
+      width: 100%;
+      height: 100%;
+    }
+    /* ---- Slim chart strip ---- */
+    .chart-strip {
+      height: 3rem;
+      margin: 0 1rem 1rem 1rem;
+      display: flex;
+      align-items: flex-end;
+      gap: 0.3rem;
+    }
+    .chart-bar {
+      flex: 1 1 auto;
+      background: var(--coral);
+      max-height: 100%;
+    }
+    .chart-bar[data-value]::after {
+      content: attr(data-value);
+      display: block;
+      font-size: 0.6rem;
+      color: #fff;
+      text-align: center;
+    }
+    .footer {
+      position: absolute;
+      bottom: 0.4rem;
+      right: 1rem;
+      font-size: 0.75rem;
+      color: var(--gray);
+    }
+    .sidebar{background:#fbfcfc;padding:26px 30px;border-right-color:#dce4e8}.sidebar:before{content:'GEO INFO DESK  /  ATLAS';display:block;font-size:11px;letter-spacing:.13em;font-weight:750;color:#627e92;margin-bottom:43px}.topics{margin-bottom:35px}.topics li{margin:0;border-bottom:1px solid #dce4e8}.topic-btn{font-size:21px;letter-spacing:-.035em;padding:15px 0}.topics li:first-child .topic-btn{color:#d66659}.topics li:first-child .topic-btn:after{content:'↗';float:right;font-size:16px}.filters{border-top:1px solid #cedbe2;padding-top:20px;grid-template-columns:1fr 1fr;gap:16px}.filters:before{content:'FILTER VIEW';grid-column:1/-1;font-size:10px;letter-spacing:.16em;font-weight:750;color:#7a8d9a}.filters label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em}.filters select{display:block;width:100%;height:34px;margin:6px 0 0;border:1px solid #d1dce3;background:#fff;color:#173650;border-radius:3px}.filters>div:last-child{grid-column:1/-1}.main{background:#f4f8fa}.map-container{margin:16px 16px 0;border-color:#d2dee5;background:#eaf2f7;overflow:hidden}.map-label{position:absolute;top:18px;left:18px;background:#fff;padding:8px 12px;border:1px solid #dce4e8;font-size:11px;font-weight:650;color:#23425a}.chart-strip{height:77px;margin:0 16px 16px;padding:17px 15px 12px;border:1px solid #d2dee5;border-top:0;background:#fff;align-items:flex-end;gap:10px}.chart-strip:before{content:'ROUTE PROFILE';font-size:10px;letter-spacing:.12em;color:#718999;margin-right:24px;align-self:center}.chart-bar{max-height:32px;background:#d9e7ed;border-top:2px solid #d66659}.chart-bar[data-value]::after{content:'—';color:#718999;line-height:31px}.footer{bottom:24px;right:30px}.footer a{color:#657d8b;font-size:11px}
+    .footer{left:30px;right:auto;bottom:24px}
+  </style>
+</head>
+<body data-preview="7">
+  <div class="preview">
+    <aside class="sidebar">
+      <ul class="topics" aria-label="Topic selection">
+        <li><button class="topic-btn" type="button">Football travel</button></li>
+        <li><button class="topic-btn" type="button">Hometowns</button></li>
+        <li><button class="topic-btn" type="button">Tornadoes</button></li>
+        <li><button class="topic-btn" type="button">Wind grid</button></li>
+        <li><button class="topic-btn" type="button">Territory</button></li>
+      </ul>
+      <form class="filters" aria-label="Filter controls">
+        <div>
+          <label for="year">Year</label>
+          <select id="year" name="year">
+            <option>—</option>
+            <option>2022</option>
+            <option>2021</option>
+          </select>
+        </div>
+        <div>
+          <label for="region">Region</label>
+          <select id="region" name="region">
+            <option>—</option>
+            <option>Midwest</option>
+            <option>Southwest</option>
+          </select>
+        </div>
+        <div>
+          <label><input type="checkbox" name="showLabels"> Show labels</label>
+        </div>
+      </form>
+    </aside>
+    <main class="main">
+      <section class="map-container" aria-label="Illustrative map">
+        <div class="map-label">Football travel <span style="color:#8da2af;font-weight:400"> / illustrative map</span></div>
+        <svg class="map-placeholder" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><pattern id="g7" width="54" height="54" patternUnits="userSpaceOnUse"><path d="M54 0H0V54" fill="none" stroke="#d4e2ea"/></pattern></defs>
+          <rect width="800" height="600" fill="#eaf2f7"/><rect width="800" height="600" fill="url(#g7)" />
+          <path d="M72 245 L119 177 L218 149 L313 167 L390 143 L493 159 L620 161 L714 195 L743 251 L716 312 L668 355 L617 407 L513 424 L429 402 L341 436 L245 393 L178 349 L109 319 Z" fill="#f9fbf8" stroke="#adbfca" stroke-width="1.6"/>
+          <path d="M156 282 Q320 164 574 283 M156 282 Q353 400 574 283 M323 347 Q511 246 670 345" fill="none" stroke="#294c68" stroke-width="2.5" opacity=".8"/>
+          <path d="M323 347 Q481 428 670 345" fill="none" stroke="#d66659" stroke-width="2" stroke-dasharray="7 6"/>
+          <g fill="#d66659" stroke="#fff" stroke-width="4"><circle cx="156" cy="282" r="8"/><circle cx="574" cy="283" r="8"/><circle cx="323" cy="347" r="8"/><circle cx="670" cy="345" r="8"/></g>
+          <text x="48" y="565" fill="#68869a" font-size="11" font-family="sans-serif">Illustrative route geometry · no measured values</text>
+        </svg>
+      </section>
+      <section class="chart-strip" aria-label="Sample data strip">
+        <div class="chart-bar" style="height: 70%;" data-value="—"></div>
+        <div class="chart-bar" style="height: 45%;" data-value="—"></div>
+        <div class="chart-bar" style="height: 55%;" data-value="—"></div>
+        <div class="chart-bar" style="height: 30%;" data-value="—"></div>
+        <div class="chart-bar" style="height: 80%;" data-value="—"></div>
+      </section>
+      <div class="footer">
+        <a href="../" aria-label="Back to preview list">Preview 7 · UF concept / Codex finish</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,2 +1,591 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Preview 4</title></head><body data-preview="4"><h1>Preview 4</h1></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geo Info Desk — Preview 4</title>
+<style>
+  :root {
+    --canvas: #eef1ec;
+    --land: #e3e8df;
+    --land-line: #cfd6c7;
+    --ink: #1f2a24;
+    --ink-soft: #566059;
+    --panel: #ffffff;
+    --panel-line: #d9ded4;
+    --accent: #1f6f5c;
+    --accent-ink: #0d3a2f;
+    --marker: #c7522a;
+    --focus: #0b5bd3;
+    --shadow: 0 6px 24px rgba(31, 42, 36, 0.12);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background: var(--canvas);
+    overflow: hidden;
+  }
+
+  a { color: var(--accent-ink); }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  /* ---- stage ---- */
+  .stage {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+
+  /* ---- full-bleed map ---- */
+  .map {
+    position: absolute;
+    inset: 0;
+    background: var(--canvas);
+  }
+  .map svg { width: 100%; height: 100%; display: block; }
+
+  /* ---- top bar: compact title + search ---- */
+  .topbar {
+    position: absolute;
+    top: 20px;
+    left: 24px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .brand {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 12px;
+    padding: 9px 15px;
+    box-shadow: var(--shadow);
+  }
+  .brand .glyph {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    background: var(--accent);
+    display: grid; place-items: center;
+    color: #fff; font-size: 13px; font-weight: 700;
+  }
+  .brand .name { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
+  .brand .tag { font-size: 11px; color: var(--ink-soft); }
+
+  .search {
+    pointer-events: auto;
+    flex: 0 1 360px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 12px;
+    padding: 0 14px;
+    height: 44px;
+    box-shadow: var(--shadow);
+  }
+  .search svg { flex: none; }
+  .search input {
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    width: 100%;
+    color: var(--ink);
+  }
+  .search input::placeholder { color: var(--ink-soft); }
+
+  .topbar .spacer { flex: 1 1 auto; }
+
+  .viewmeta {
+    pointer-events: auto;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 12px;
+    padding: 8px 14px;
+    box-shadow: var(--shadow);
+    font-size: 12px;
+    color: var(--ink-soft);
+    display: flex; gap: 14px; align-items: center;
+  }
+  .viewmeta b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  /* ---- floating left panel: topic selection ---- */
+  .panel {
+    position: absolute;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    z-index: 4;
+  }
+  .panel h2 {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .topics {
+    top: 86px;
+    left: 24px;
+    width: 232px;
+    padding: 15px 15px 12px;
+  }
+  .topics ul { list-style: none; margin: 11px 0 0; padding: 0; display: grid; gap: 5px; }
+  .topic-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 10px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    text-align: left;
+  }
+  .topic-btn:hover { background: #f1f4ee; }
+  .topic-btn[aria-pressed="true"] {
+    background: #e7f0ec;
+    border-color: #bcd6cc;
+  }
+  .topic-btn .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    flex: none; border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.12);
+  }
+  .topic-btn .label { font-size: 13.5px; font-weight: 600; line-height: 1.2; }
+  .topic-btn .sub { display: block; font-size: 11px; color: var(--ink-soft); font-weight: 400; margin-top: 1px; }
+
+  /* ---- floating right panel: filters / analysis ---- */
+  .controls {
+    top: 86px;
+    right: 24px;
+    width: 256px;
+    padding: 15px;
+    display: grid;
+    gap: 16px;
+  }
+  .field { display: grid; gap: 7px; }
+  .field label { font-size: 12px; font-weight: 600; }
+  .seg {
+    display: flex;
+    border: 1px solid var(--panel-line);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .seg button {
+    flex: 1;
+    border: 0;
+    background: #fff;
+    padding: 7px 4px;
+    font-size: 12px;
+    border-right: 1px solid var(--panel-line);
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+  .range { width: 100%; accent-color: var(--accent); }
+  .range-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 11.5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--panel-line);
+    background: #fff;
+  }
+  .chip[aria-pressed="true"] { background: var(--accent-ink); color: #fff; border-color: var(--accent-ink); }
+
+  .analysis {
+    border-top: 1px solid var(--panel-line);
+    padding-top: 13px;
+    display: grid;
+    gap: 9px;
+  }
+  .analyze-btn {
+    width: 100%;
+    border: 0;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 10px;
+    border-radius: 9px;
+  }
+  .analyze-btn:hover { background: #1a5f50; }
+  .hint { font-size: 11px; color: var(--ink-soft); line-height: 1.4; }
+
+  /* ---- floating map tools (zoom) ---- */
+  .maptools {
+    position: absolute;
+    right: 24px;
+    bottom: 150px;
+    z-index: 4;
+    display: grid;
+    gap: 6px;
+  }
+  .maptools button {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--panel-line);
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    font-size: 18px; font-weight: 600;
+    display: grid; place-items: center;
+  }
+  .maptools button:hover { background: #f1f4ee; }
+
+  /* ---- legend chip floating ---- */
+  .legend {
+    position: absolute;
+    left: 24px;
+    bottom: 150px;
+    z-index: 4;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 11px 14px;
+    width: 232px;
+  }
+  .legend h2 { margin-bottom: 9px; }
+  .legend .scale { display: flex; height: 10px; border-radius: 6px; overflow: hidden; }
+  .legend .scale span { flex: 1; }
+  .legend .scale-ticks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-soft); margin-top: 5px; }
+
+  /* ---- bottom horizontal data tray ---- */
+  .tray {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 20px;
+    height: 112px;
+    z-index: 5;
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 220px 1fr auto;
+    align-items: stretch;
+    overflow: hidden;
+  }
+  .tray-lead {
+    padding: 15px 18px;
+    border-right: 1px solid var(--panel-line);
+    display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  }
+  .tray-lead .k { font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--ink-soft); }
+  .tray-lead .v { font-size: 22px; font-weight: 700; }
+  .tray-lead .v .u { font-size: 13px; color: var(--ink-soft); font-weight: 500; }
+
+  .tray-stats {
+    display: flex;
+    overflow-x: auto;
+  }
+  .stat {
+    padding: 15px 20px;
+    border-right: 1px solid var(--panel-line);
+    display: flex; flex-direction: column; justify-content: center; gap: 5px;
+    min-width: 128px;
+  }
+  .stat .k { font-size: 11px; color: var(--ink-soft); }
+  .stat .v { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .bar { height: 5px; background: #e3e8df; border-radius: 3px; overflow: hidden; }
+  .stat .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+
+  .tray-spark {
+    padding: 14px 20px;
+    display: flex; flex-direction: column; justify-content: center; gap: 7px;
+    min-width: 240px;
+  }
+  .tray-spark .k { font-size: 11px; color: var(--ink-soft); display: flex; justify-content: space-between; }
+  .tray-spark svg { width: 220px; height: 44px; }
+
+  /* ---- preview identifier ---- */
+  .preview-id {
+    position: absolute;
+    bottom: 142px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    background: rgba(31,42,36,0.82);
+    color: #fff;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    display: flex; gap: 10px; align-items: center;
+    backdrop-filter: blur(4px);
+  }
+  .preview-id a { color: #bfe8da; text-decoration: none; }
+  .preview-id a:hover { text-decoration: underline; }
+  .preview-id .sep { opacity: 0.5; }
+
+  /* map marker styling */
+  .mk { cursor: pointer; }
+  .mk:hover circle { stroke-width: 2.5; }
+</style>
+</head>
+<body data-preview="4">
+  <main class="stage" aria-label="Geo Info Desk spatial workspace">
+
+    <!-- Full-bleed schematic map -->
+    <div class="map" role="img" aria-label="Schematic map of the contiguous United States with illustrative data markers">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M48 0H0V48" fill="none" stroke="#dde3d8" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="1440" height="900" fill="var(--canvas)"/>
+        <rect x="0" y="0" width="1440" height="900" fill="url(#grid)"/>
+
+        <!-- illustrative continental landmass -->
+        <path d="M250 300
+                 C 330 250, 430 240, 540 250
+                 C 660 258, 780 240, 900 250
+                 C 1010 260, 1120 255, 1200 300
+                 C 1250 330, 1245 390, 1220 450
+                 C 1200 510, 1210 560, 1170 610
+                 C 1120 665, 1030 660, 950 650
+                 C 840 638, 760 680, 650 668
+                 C 540 656, 470 690, 390 650
+                 C 320 616, 300 540, 290 470
+                 C 282 410, 210 360, 250 300 Z"
+              fill="var(--land)" stroke="var(--land-line)" stroke-width="2"/>
+
+        <!-- illustrative internal state borders -->
+        <g stroke="var(--land-line)" stroke-width="1.5" fill="none" opacity="0.9">
+          <path d="M540 250 L 560 440 L 520 640"/>
+          <path d="M760 245 L 770 455 L 740 675"/>
+          <path d="M960 252 L 950 465 L 940 650"/>
+          <path d="M290 470 L 560 440 L 770 455 L 950 465 L 1220 450"/>
+          <path d="M400 350 L 1180 350"/>
+        </g>
+
+        <!-- illustrative flow lines (football travel) -->
+        <g stroke="var(--marker)" stroke-width="2" fill="none" opacity="0.55" stroke-dasharray="6 6">
+          <path d="M520 430 Q 700 330 880 500"/>
+          <path d="M520 430 Q 650 560 760 600"/>
+          <path d="M880 500 Q 1000 420 1120 480"/>
+        </g>
+
+        <!-- data markers -->
+        <g class="mk"><circle cx="520" cy="430" r="11" fill="#c7522a" stroke="#fff" stroke-width="2"/></g>
+        <g class="mk"><circle cx="760" cy="600" r="8" fill="#1f6f5c" stroke="#fff" stroke-width="2"/></g>
+        <g class="mk"><circle cx="880" cy="500" r="9" fill="#1f6f5c" stroke="#fff" stroke-width="2"/></g>
+        <g class="mk"><circle cx="1120" cy="480" r="7" fill="#c7522a" stroke="#fff" stroke-width="2"/></g>
+        <g class="mk"><circle cx="640" cy="330" r="6" fill="#1f6f5c" stroke="#fff" stroke-width="2"/></g>
+        <g class="mk"><circle cx="1010" cy="610" r="7" fill="#c7522a" stroke="#fff" stroke-width="2"/></g>
+        <g class="mk"><circle cx="420" cy="520" r="6" fill="#1f6f5c" stroke="#fff" stroke-width="2"/></g>
+      </svg>
+    </div>
+
+    <!-- Top bar: compact brand + search -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="glyph" aria-hidden="true">G</span>
+        <span>
+          <span class="name">Geo Info Desk</span><br>
+          <span class="tag">Atlas of US public-data maps</span>
+        </span>
+      </div>
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="7" cy="7" r="5" stroke="#566059" stroke-width="1.6"/>
+          <path d="M11 11l3 3" stroke="#566059" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <input type="search" placeholder="Search places, counties, datasets…" aria-label="Search places and datasets">
+      </label>
+      <span class="spacer"></span>
+      <div class="viewmeta" aria-label="Current view">
+        <span>Extent <b>48° contiguous</b></span>
+        <span>Scale <b>1 : —</b></span>
+      </div>
+    </header>
+
+    <!-- Left floating panel: topic selection -->
+    <nav class="panel topics" aria-label="Map topics">
+      <h2>Topics</h2>
+      <ul>
+        <li><button class="topic-btn" aria-pressed="true">
+          <span class="dot" style="background:#c7522a"></span>
+          <span class="label">Football travel<span class="sub">Fan movement between stadiums</span></span>
+        </button></li>
+        <li><button class="topic-btn" aria-pressed="false">
+          <span class="dot" style="background:#1f6f5c"></span>
+          <span class="label">Hometowns<span class="sub">Origin density by county</span></span>
+        </button></li>
+        <li><button class="topic-btn" aria-pressed="false">
+          <span class="dot" style="background:#7a5cc7"></span>
+          <span class="label">Tornadoes<span class="sub">Recorded touchdown paths</span></span>
+        </button></li>
+        <li><button class="topic-btn" aria-pressed="false">
+          <span class="dot" style="background:#2a7fc7"></span>
+          <span class="label">Wind grid<span class="sub">Turbine & transmission lines</span></span>
+        </button></li>
+        <li><button class="topic-btn" aria-pressed="false">
+          <span class="dot" style="background:#c79a2a"></span>
+          <span class="label">Territory<span class="sub">Historical boundary changes</span></span>
+        </button></li>
+      </ul>
+    </nav>
+
+    <!-- Right floating panel: filters + analysis -->
+    <aside class="panel controls" aria-label="Filters and analysis">
+      <div class="field">
+        <label id="view-lbl">View mode</label>
+        <div class="seg" role="group" aria-labelledby="view-lbl">
+          <button aria-pressed="true">Points</button>
+          <button aria-pressed="false">Heat</button>
+          <button aria-pressed="false">Flow</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="yr">Time range</label>
+        <input id="yr" class="range" type="range" min="0" max="100" value="60" aria-label="Time range">
+        <div class="range-row"><span>earliest</span><span>— to —</span><span>latest</span></div>
+      </div>
+
+      <div class="field">
+        <label id="layer-lbl">Overlays</label>
+        <div class="chips" role="group" aria-labelledby="layer-lbl">
+          <button class="chip" aria-pressed="true">State lines</button>
+          <button class="chip" aria-pressed="false">Counties</button>
+          <button class="chip" aria-pressed="false">Terrain</button>
+          <button class="chip" aria-pressed="false">Labels</button>
+        </div>
+      </div>
+
+      <div class="analysis">
+        <h2>Analysis</h2>
+        <button class="analyze-btn">Run analysis on view →</button>
+        <p class="hint">Summarizes selected markers within the current extent. Figures shown in the data tray are illustrative placeholders.</p>
+      </div>
+    </aside>
+
+    <!-- Floating legend -->
+    <div class="panel legend" aria-label="Legend">
+      <h2>Density — illustrative</h2>
+      <div class="scale" aria-hidden="true">
+        <span style="background:#e7efe9"></span>
+        <span style="background:#b7d6c9"></span>
+        <span style="background:#6fae97"></span>
+        <span style="background:#2f8468"></span>
+        <span style="background:#0d3a2f"></span>
+      </div>
+      <div class="scale-ticks"><span>low</span><span>—</span><span>high</span></div>
+    </div>
+
+    <!-- Floating map tools -->
+    <div class="maptools" role="group" aria-label="Map zoom">
+      <button aria-label="Zoom in">+</button>
+      <button aria-label="Zoom out">−</button>
+      <button aria-label="Reset view" style="font-size:14px">⌖</button>
+    </div>
+
+    <!-- Preview identifier -->
+    <div class="preview-id">
+      <span>Preview 4 · by KIRO</span>
+      <span class="sep">|</span>
+      <a href="../">← All previews</a>
+    </div>
+
+    <!-- Bottom horizontal data tray -->
+    <section class="tray" aria-label="Data summary tray">
+      <div class="tray-lead">
+        <span class="k">Football travel</span>
+        <span class="v">—<span class="u"> markers in view</span></span>
+        <span class="k">Updated —</span>
+      </div>
+
+      <div class="tray-stats">
+        <div class="stat">
+          <span class="k">Routes mapped</span>
+          <span class="v">—</span>
+          <span class="bar"><i style="width:64%"></i></span>
+        </div>
+        <div class="stat">
+          <span class="k">Avg trip distance</span>
+          <span class="v">— mi</span>
+          <span class="bar"><i style="width:48%"></i></span>
+        </div>
+        <div class="stat">
+          <span class="k">Counties touched</span>
+          <span class="v">—</span>
+          <span class="bar"><i style="width:72%"></i></span>
+        </div>
+        <div class="stat">
+          <span class="k">Peak season</span>
+          <span class="v">—</span>
+          <span class="bar"><i style="width:35%"></i></span>
+        </div>
+      </div>
+
+      <div class="tray-spark">
+        <span class="k"><span>Activity over range</span><span>illustrative</span></span>
+        <svg viewBox="0 0 220 44" aria-hidden="true">
+          <polyline points="0,34 24,28 48,30 72,18 96,22 120,10 144,16 168,8 192,20 220,12"
+                    fill="none" stroke="#1f6f5c" stroke-width="2"/>
+          <polyline points="0,44 0,34 24,28 48,30 72,18 96,22 120,10 144,16 168,8 192,20 220,12 220,44"
+                    fill="#1f6f5c" opacity="0.08" stroke="none"/>
+        </svg>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Minimal interactivity: single-select topics, toggle groups. No data calls.
+    document.querySelectorAll('.topics .topic-btn').forEach(function (btn, _, all) {
+      btn.addEventListener('click', function () {
+        all.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+        btn.setAttribute('aria-pressed', 'true');
+      });
+    });
+    document.querySelectorAll('.seg').forEach(function (group) {
+      var btns = group.querySelectorAll('button');
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btns.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+          btn.setAttribute('aria-pressed', 'true');
+        });
+      });
+    });
+    document.querySelectorAll('.chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var on = chip.getAttribute('aria-pressed') === 'true';
+        chip.setAttribute('aria-pressed', on ? 'false' : 'true');
+      });
+    });
+  </script>
+</body>
+</html>
