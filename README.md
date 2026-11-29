@@ -1,6 +1,6 @@
 # Geo Info Desk
 
-An interactive atlas of public US geographic data with eleven maps: repeated place names, recent earthquakes, Power Four player hometowns, nearest FBS/Power Four programs by county, weekly 2025 football territory, 2022–2026 college football travel, county solar-noon offset, 2025 tornado reports, a wind turbine grid, FEMA county risk scores, and state Interstate coverage. The home catalog and side rail link to each view.
+An interactive atlas of public US geographic data with fifteen maps: repeated place names, recent earthquakes, Power Four player hometowns, nearest FBS/Power Four programs by county, weekly 2025 football territory, 2022–2026 college football travel, county solar-noon offset, 2025 tornado reports, a wind turbine grid, FEMA county risk scores, state Interstate coverage, county housing value/income, commute patterns, population change, and adjacent-county election contrasts. The home catalog and side rail link to each view.
 
 ## Run locally
 
@@ -25,6 +25,9 @@ python scripts/build_tornado.py
 python scripts/build_wind.py
 python scripts/build_nri.py
 python scripts/build_interstate_coverage.py
+python scripts/build_county_life.py
+python scripts/build_population_change.py
+python scripts/build_election_borders.py
 ```
 
 See [data sources and methods](docs/data-sources.md), [territory rules](docs/territory.md), and [solar-noon method](docs/solar.md) for definitions and limitations. Reload the earthquake view to fetch the latest USGS feed. The wind turbine grid is a snapshot of the USGS API at the data file's retrieval time.

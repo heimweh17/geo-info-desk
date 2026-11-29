@@ -229,6 +229,7 @@ def build():
         output.append(
             {
                 "school": school,
+                "conference": team.get("conference_short_name") or team.get("conference"),
                 "state": team["state"],
                 "venue": team["venue_name"],
                 "lat": team["latitude"],

@@ -149,6 +149,26 @@
     const ranked = [...travelData].sort((a, b) => Number(b.season_round_trip_miles) - Number(a.season_round_trip_miles));
     const rank = ranked.findIndex(item => item.team === teamName);
     $('#travel-rank').textContent = rank >= 0 ? `${rank + 1} / ${ranked.length}` : '—';
+    const conferenceGroups = new Map();
+    travelData.forEach(candidate => {
+      if (!candidate.conference) return;
+      const group = conferenceGroups.get(candidate.conference) || [];
+      group.push(Number(candidate.season_round_trip_miles) || 0);
+      conferenceGroups.set(candidate.conference, group);
+    });
+    const conferenceAverage = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+    const selectedConference = conferenceGroups.get(team.conference);
+    $('#travel-conference-summary').textContent = selectedConference
+      ? `${team.conference} average · ${Math.round(conferenceAverage(selectedConference)).toLocaleString()} mi per team`
+      : 'Conference average unavailable';
+    const conferenceList = $('#travel-conferences');
+    conferenceList.replaceChildren();
+    [...conferenceGroups].sort(([a], [b]) => a.localeCompare(b)).forEach(([name, values]) => {
+      const row = el('div', { className: `conference-row${name === team.conference ? ' selected' : ''}` });
+      row.append(el('span', { text: `${name} · ${values.length} teams` }),
+        el('strong', { text: `${Math.round(conferenceAverage(values)).toLocaleString()} mi` }));
+      conferenceList.append(row);
+    });
     const ranking = $('#travel-ranking');
     ranking.replaceChildren();
     const visible = ranked.slice(0, 10);

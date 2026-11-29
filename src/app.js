@@ -18,12 +18,14 @@ const views = {
   nearest: $('#nearest-view'), territory: $('#territory-view'), solar: $('#solar-view'),
   travel: $('#travel-view'), tornado: $('#tornado-view'), wind: $('#wind-view'),
   nri: $('#nri-view'), roads: $('#roads-view'),
+  housing: $('#housing-view'), commute: $('#commute-view'), population: $('#population-view'), election: $('#election-view'),
 };
 const titles = {
   home: 'Atlas overview', places: 'Repeated place names', quakes: 'Recent earthquakes', football: 'College football player hometowns',
   nearest: 'Nearest FBS / P4 program', territory: 'Football territory map', solar: 'Solar noon offset',
   travel: 'College football travel', tornado: 'Tornado reports', wind: 'Wind turbine grid',
   nri: 'County risk index', roads: 'Interstate coverage',
+  housing: 'Housing value / income', commute: 'Commute patterns', population: 'County population change', election: 'Election border contrasts',
 };
 const tiles = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 let placesMap, quakesMap, placeLayer, quakeLayer, placeData = [], quakeData = [];
@@ -91,6 +93,7 @@ function show(view) {
     setTimeout(() => nriMap?.invalidateSize(), 0);
   }
   if (['travel', 'tornado', 'wind', 'roads'].includes(key)) window.GeoAdditionalMaps?.show(key);
+  if (['housing', 'commute', 'population', 'election'].includes(key)) window.GeoCountyMaps?.show(key);
 }
 
 document.querySelectorAll('[data-view], [data-open]').forEach(button => button.addEventListener('click', () => show(button.dataset.view || button.dataset.open)));
@@ -426,6 +429,27 @@ function renderFootball() {
     .sort((a, b) => b.mean - a.mean);
   const rank = ranked.findIndex(item => item.school === team.school);
   $('#team-rank').textContent = rank >= 0 ? `${rank + 1} / ${ranked.length}` : '—';
+  const conferenceGroups = new Map();
+  footballData.forEach(candidate => {
+    const value = meanFor(candidate);
+    if (value === null || !candidate.conference) return;
+    const group = conferenceGroups.get(candidate.conference) || [];
+    group.push(value);
+    conferenceGroups.set(candidate.conference, group);
+  });
+  const conferenceAverage = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const selectedConference = conferenceGroups.get(team.conference);
+  $('#team-conference-summary').textContent = selectedConference
+    ? `${team.conference} average · ${Math.round(conferenceAverage(selectedConference)).toLocaleString()} mi per team`
+    : 'Conference average unavailable';
+  const conferenceList = $('#team-conferences');
+  conferenceList.replaceChildren();
+  [...conferenceGroups].sort(([a], [b]) => a.localeCompare(b)).forEach(([name, values]) => {
+    const row = el('div', { class: `conference-row${name === team.conference ? ' selected' : ''}` });
+    row.append(el('span', { text: `${name} · ${values.length} teams` }),
+      el('strong', { text: `${Math.round(conferenceAverage(values)).toLocaleString()} mi` }));
+    conferenceList.append(row);
+  });
   const ranking = $('#team-ranking');
   ranking.replaceChildren();
   const visible = ranked.slice(0, 10);
